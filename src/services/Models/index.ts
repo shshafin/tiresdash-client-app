@@ -12,7 +12,7 @@ export const createModel = async (modelData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to create model");
   }
 };
@@ -27,7 +27,7 @@ export const updateModel = async (id: string, modelData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to update model");
   }
 };
@@ -37,7 +37,7 @@ export const deleteModel = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/models/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete model");
   }
 };

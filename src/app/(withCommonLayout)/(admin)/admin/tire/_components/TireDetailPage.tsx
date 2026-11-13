@@ -5,7 +5,7 @@ import { DataError, DataLoading } from "../../_components/DataFetchingStates";
 import Image from "next/image";
 import { envConfig } from "@/src/config/envConfig";
 import clsx from "clsx";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Star,
   Shield,
@@ -18,6 +18,13 @@ import {
   ChevronRight,
   ZoomIn,
   X,
+  Gauge,
+  Ruler,
+  Settings,
+  Activity,
+  Box,
+  Thermometer,
+  ShieldAlert,
 } from "lucide-react";
 
 export default function TireDetailPage({ params }: { params: { id: string } }) {
@@ -26,358 +33,378 @@ export default function TireDetailPage({ params }: { params: { id: string } }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
 
+  // 🚀 Performance: Calculated pricing logic
+  const priceMetrics = useMemo(() => {
+    if (!tire?.data) return null;
+    const { price, discountPrice } = tire.data;
+    const savings = price && discountPrice ? price - discountPrice : 0;
+    const savingsPercent =
+      price && discountPrice ? Math.round((savings / price) * 100) : 0;
+    return { savings, savingsPercent };
+  }, [tire]);
+
   if (isLoading) return <DataLoading />;
   if (isError) return <DataError />;
-  if (!tire || !tire.data) return <div className="p-6">Tire not found</div>;
+  if (!tire || !tire.data)
+    return <div className="p-6 text-white text-center">Tire not found</div>;
 
-  const {
-    name,
-    brand,
-    year,
-    make,
-    model,
-    trim,
-    tireSize,
-    category,
-    drivingType,
-    vehicleType,
-    images,
-    description,
-    productLine,
-    unitName,
-    conditionInfo,
-    grossWeightRange,
-    gtinRange,
-    loadIndexRange,
-    mileageWarrantyRange,
-    maxAirPressureRange,
-    speedRatingRange,
-    sidewallDescriptionRange,
-    temperatureGradeRange,
-    sectionWidthRange,
-    wheelRimDiameterRange,
-    tractionGradeRange,
-    treadDepthRange,
-    treadWidthRange,
-    overallWidthRange,
-    treadwearGradeRange,
-    sectionWidth,
-    ratio,
-    diameter,
-    overallDiameter,
-    rimWidthRange,
-    width,
-    treadDepth,
-    loadIndex,
-    loadRange,
-    maxPSI,
-    warranty,
-    aspectRatioRange,
-    treadPattern,
-    loadCapacity,
-    constructionType,
-    tireType,
-    price,
-    discountPrice,
-    stockQuantity,
-  } = tire.data;
-
-  const savings = price && discountPrice ? price - discountPrice : 0;
-  const savingsPercent =
-    price && discountPrice ? Math.round((savings / price) * 100) : 0;
-
-  const nextImage = () => {
-    if (images && images.length > 0) {
-      setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }
-  };
-
-  const prevImage = () => {
-    if (images && images.length > 0) {
-      setCurrentImageIndex(
-        (prev) => (prev - 1 + images.length) % images.length
-      );
-    }
-  };
+  const t = tire.data;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-      {/* Premium Hero Section */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10" />
-        <div className="relative max-w-7xl mx-auto px-6 py-12">
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full px-6 py-3 mb-6">
-              <Award className="w-5 h-5 text-amber-400" />
-              <span className="text-sm font-medium text-white/90">
-                Premium Quality Tire
-              </span>
+    <div className="min-h-screen bg-[#0a0c10] text-slate-200 pb-20">
+      {/* 🏁 Hero Header */}
+      <div className="relative bg-gradient-to-b from-blue-600/20 to-transparent pt-12 pb-24 px-6">
+        <div className="max-w-7xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-full px-4 py-1.5 mb-6 backdrop-blur-md">
+            <Award className="w-4 h-4 text-blue-400" />
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-300">
+              High-Performance Equipment Spec
+            </span>
+          </div>
+          <h1 className="text-4xl md:text-7xl font-black italic uppercase tracking-tighter text-white mb-4">
+            {t.name}
+          </h1>
+          <p className="text-lg text-slate-400 font-medium italic">
+            {t.brand?.name} • {t.category?.name} • {t.vehicleType?.vehicleType}
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 -mt-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* 📸 Gallery Section */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="relative bg-[#0f1115] border border-slate-800 rounded-[40px] p-6 shadow-2xl group overflow-hidden">
+              <div className="aspect-square relative">
+                <Image
+                  src={`${envConfig.base_url}${t.images[currentImageIndex]}`}
+                  alt={t.name}
+                  fill
+                  priority
+                  className="object-contain transition-all duration-700 group-hover:scale-110"
+                />
+                <button
+                  onClick={() => setShowLightbox(true)}
+                  className="absolute bottom-4 right-4 bg-white/10 hover:bg-blue-600 backdrop-blur-md p-3 rounded-2xl text-white transition-all shadow-xl">
+                  <ZoomIn size={20} />
+                </button>
+              </div>
+
+              {/* Navigation */}
+              {t.images.length > 1 && (
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() =>
+                      setCurrentImageIndex(
+                        (i) => (i - 1 + t.images.length) % t.images.length
+                      )
+                    }
+                    className="p-2 bg-black/50 rounded-full text-white">
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setCurrentImageIndex((i) => (i + 1) % t.images.length)
+                    }
+                    className="p-2 bg-black/50 rounded-full text-white">
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
             </div>
-            <h1 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent mb-4">
-              {name}
-            </h1>
-            <p className="text-xl text-white/70 max-w-2xl mx-auto">
-              {brand?.name} • {category?.name} • {vehicleType?.vehicleType}
-            </p>
+
+            {/* Thumbnails */}
+            <div className="flex gap-4 overflow-x-auto no-scrollbar py-2">
+              {t.images.map((img: string, idx: number) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentImageIndex(idx)}
+                  className={clsx(
+                    "relative min-w-[80px] h-[80px] rounded-2xl overflow-hidden border-2 transition-all",
+                    currentImageIndex === idx
+                      ? "border-blue-500 scale-105 shadow-blue-500/20"
+                      : "border-slate-800 opacity-50 hover:opacity-100"
+                  )}>
+                  <Image
+                    src={`${envConfig.base_url}${img}`}
+                    alt="thumb"
+                    fill
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            {/* Premium Image Gallery */}
-            <div className="space-y-6">
-              <div className="relative group">
-                <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl">
-                  {images && images.length > 0 ? (
-                    <div className="relative">
-                      <div className="aspect-square relative overflow-hidden rounded-2xl bg-white/5">
-                        <Image
-                          src={`${envConfig.base_url}${images[currentImageIndex]}`}
-                          alt={`${name} - image ${currentImageIndex + 1}`}
-                          fill
-                          className="object-contain transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <button
-                          onClick={() => setShowLightbox(true)}
-                          className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm hover:bg-black/70 text-white p-2 rounded-full transition-all duration-200">
-                          <ZoomIn className="w-5 h-5" />
-                        </button>
-                      </div>
-
-                      {/* Navigation Controls */}
-                      {images.length > 1 && (
-                        <>
-                          <button
-                            onClick={prevImage}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white p-3 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100">
-                            <ChevronLeft className="w-5 h-5" />
-                          </button>
-                          <button
-                            onClick={nextImage}
-                            className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white p-3 rounded-full transition-all duration-200 opacity-0 group-hover:opacity-100">
-                            <ChevronRight className="w-5 h-5" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="aspect-square flex items-center justify-center bg-white/5 rounded-2xl">
-                      <span className="text-white/50">No Images Available</span>
+          {/* ⚙️ Pricing & Core Specs Section */}
+          <div className="lg:col-span-7 space-y-8">
+            {/* Pricing & Stock Card */}
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-[32px] p-8 text-white shadow-xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-150 transition-transform duration-1000">
+                <Zap size={120} />
+              </div>
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-200 mb-2">
+                    Market Valuation
+                  </p>
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-5xl font-black italic tracking-tighter">
+                      ${t.discountPrice || t.price}
+                    </span>
+                    {t.discountPrice && (
+                      <span className="text-xl text-blue-200 line-through opacity-60">
+                        ${t.price}
+                      </span>
+                    )}
+                  </div>
+                  {priceMetrics?.savings && priceMetrics.savings > 0 && (
+                    <div className="mt-2 inline-block bg-white/20 px-3 py-1 rounded-full text-[10px] font-bold uppercase italic">
+                      Profit Advantage: ${priceMetrics.savings} (
+                      {priceMetrics.savingsPercent}% OFF)
                     </div>
                   )}
                 </div>
-
-                {/* Thumbnail Navigation */}
-                {images && images.length > 1 && (
-                  <div className="flex gap-3 justify-center overflow-x-auto pb-2 mt-2">
-                    {images.map((img: any, index: number) => (
-                      <button
-                        key={index}
-                        onClick={() => setCurrentImageIndex(index)}
-                        className={clsx(
-                          "flex-shrink-0 w-16 h-16 rounded-xl border-2 overflow-hidden transition-all duration-200",
-                          currentImageIndex === index
-                            ? "border-blue-400 scale-105"
-                            : "border-white/20 hover:border-white/40"
-                        )}>
-                        <Image
-                          src={`${envConfig.base_url}${img}`}
-                          alt={`Thumbnail ${index + 1}`}
-                          width={64}
-                          height={64}
-                          className="w-full h-full object-contain bg-white/5"
-                        />
-                      </button>
-                    ))}
+                <div className="bg-black/20 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Box
+                      size={16}
+                      className="text-blue-300"
+                    />
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-blue-100">
+                      Stock Ready
+                    </span>
                   </div>
-                )}
+                  <p className="text-2xl font-black italic tracking-tighter">
+                    {t.stockQuantity} UNITS
+                  </p>
+                  <span className="text-[9px] font-medium text-blue-200">
+                    READY FOR DISPATCH
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Premium Info Panel */}
-            <div className="space-y-8">
-              {/* Pricing Card */}
-              <PremiumPricingCard
-                price={price}
-                discountPrice={discountPrice}
-                savings={savings}
-                savingsPercent={savingsPercent}
-                stockQuantity={stockQuantity}
+            {/* Core Specs Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <QuickSpec
+                icon={<Ruler />}
+                label="Tire Size"
+                value={t.tireSize?.tireSize}
               />
+              <QuickSpec
+                icon={<Gauge />}
+                label="Load Index"
+                value={t.loadIndex}
+              />
+              <QuickSpec
+                icon={<Activity />}
+                label="Speed Rating"
+                value={t.speedRatingRange}
+              />
+              <QuickSpec
+                icon={<Shield />}
+                label="Construction"
+                value={t.constructionType}
+              />
+              <QuickSpec
+                icon={<Clock />}
+                label="Warranty"
+                value={t.warranty}
+              />
+              <QuickSpec
+                icon={<Zap />}
+                label="Pattern"
+                value={t.treadPattern}
+              />
+            </div>
 
-              {/* Key Specifications */}
-              <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-3xl p-4 sm:p-8 shadow-xl">
-                <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-                  <Zap className="w-6 h-6 text-blue-400" />
-                  Key Specifications
-                </h3>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {/* 1st row: Load Index + Max PSI */}
-                  <SpecItem
-                    icon={<Award className="w-5 h-5" />}
-                    label="Load Index"
-                    value={loadIndex}
-                  />
-                  <SpecItem
-                    icon={<Truck className="w-5 h-5" />}
-                    label="Max PSI"
-                    value={maxPSI}
-                  />
-
-                  {/* 2nd row: Tire Size (full width on large) */}
-                  <div className="lg:col-span-2">
-                    <SpecItem
-                      icon={<Shield className="w-5 h-5" />}
-                      label="Tire Size"
-                      value={tireSize?.tireSize}
-                    />
-                  </div>
-
-                  {/* 3rd row: Warranty (full width on large) */}
-                  <div className="lg:col-span-2">
-                    <SpecItem
-                      icon={<Clock className="w-5 h-5" />}
-                      label="Warranty"
-                      value={warranty}
-                    />
-                  </div>
+            {/* Set Discounts */}
+            {(t.twoSetDiscountPrice || t.fourSetDiscountPrice) && (
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 flex items-center gap-4">
+                <Star className="text-emerald-500 w-8 h-8 fill-emerald-500" />
+                <div className="grid grid-cols-2 gap-8 w-full">
+                  {t.twoSetDiscountPrice && (
+                    <div>
+                      <p className="text-[9px] font-bold text-emerald-500 uppercase tracking-widest">
+                        2-Unit Set
+                      </p>
+                      <p className="text-lg font-black text-white italic tracking-tighter">
+                        ${t.twoSetDiscountPrice}
+                      </p>
+                    </div>
+                  )}
+                  {t.fourSetDiscountPrice && (
+                    <div>
+                      <p className="text-[9px] font-bold text-emerald-500 uppercase tracking-widest">
+                        4-Unit Set (Fleet)
+                      </p>
+                      <p className="text-lg font-black text-white italic tracking-tighter">
+                        ${t.fourSetDiscountPrice}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
+            )}
+          </div>
+        </div>
 
-              {/* Vehicle Compatibility */}
-              <div className="bg-gradient-to-r from-green-500/10 to-blue-500/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-xl">
-                <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-                  <CheckCircle className="w-6 h-6 text-green-400" />
-                  Vehicle Compatibility
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-white/70">Make</span>
-                    <span className="text-white font-semibold">
-                      {make?.make || "N/A"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-white/70">Model</span>
-                    <span className="text-white font-semibold">
-                      {model?.model || "N/A"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-white/70">Trim</span>
-                    <span className="text-white font-semibold">
-                      {trim?.trim || "N/A"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-white/70">Year</span>
-                    <span className="text-white font-semibold">
-                      {year?.year || "N/A"}
-                    </span>
-                  </div>
-                </div>
-              </div>
+        {/* 🛠️ Technical Blueprint Section */}
+        <div className="mt-20 space-y-12">
+          <div className="text-center">
+            <h2 className="text-3xl font-black italic uppercase tracking-tighter text-white">
+              Technical <span className="text-blue-500">Blueprint</span>
+            </h2>
+            <div className="h-1 w-20 bg-blue-500 mx-auto mt-4 rounded-full" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Dimensions Section */}
+            <SpecCategoryCard
+              title="Dimensions"
+              icon={<Ruler className="text-blue-500" />}
+              specs={[
+                { label: "Section Width", value: `${t.sectionWidth}mm` },
+                { label: "Overall Diameter", value: t.overallDiameter },
+                { label: "Aspect Ratio", value: t.aspectRatioRange },
+                { label: "Tread Depth", value: t.treadDepth },
+                { label: "Rim Width Range", value: t.rimWidthRange },
+              ]}
+            />
+
+            {/* Performance Ratings */}
+            <SpecCategoryCard
+              title="Performance"
+              icon={<Zap className="text-yellow-500" />}
+              specs={[
+                { label: "Load Capacity", value: `${t.loadCapacity} lbs` },
+                { label: "Load Range", value: t.loadRange },
+                { label: "Max PSI", value: t.maxPSI },
+                { label: "Traction Grade", value: t.tractionGradeRange },
+                { label: "Temperature", value: t.temperatureGradeRange },
+              ]}
+            />
+
+            {/* Technical Ranges */}
+            <SpecCategoryCard
+              title="Ranges"
+              icon={<Activity className="text-purple-500" />}
+              specs={[
+                { label: "GTIN Range", value: t.gtinRange },
+                { label: "Speed Rating", value: t.speedRatingRange },
+                { label: "Treadwear Grade", value: t.treadwearGradeRange },
+                { label: "Load Index Range", value: t.loadIndexRange },
+                { label: "Sidewall Desc", value: t.sidewallDescriptionRange },
+              ]}
+            />
+
+            {/* Construction & Identity */}
+            <SpecCategoryCard
+              title="Compliance"
+              icon={<ClipboardCheck className="text-emerald-500" />}
+              specs={[
+                { label: "Construction", value: t.constructionType },
+                { label: "Tire Type", value: t.tireType },
+                { label: "Product Line", value: t.productLine },
+                { label: "Unit ID", value: t.unitName },
+                { label: "Gross Weight", value: t.grossWeightRange },
+              ]}
+            />
+
+            {/* Compatibility Section */}
+            <SpecCategoryCard
+              title="Compatibility"
+              icon={<Settings className="text-orange-500" />}
+              specs={[
+                { label: "Driving Type", value: t.drivingType?.title },
+                { label: "Vehicle Type", value: t.vehicleType?.vehicleType },
+                { label: "Year Range", value: t.year?.year },
+                { label: "Rim Diameter", value: t.wheelRimDiameterRange },
+              ]}
+            />
+
+            {/* Tech Summary Card */}
+            <div className="bg-[#0f1115] border border-slate-800 rounded-[32px] p-8 shadow-lg">
+              <h3 className="text-lg font-black uppercase italic text-white mb-4 border-b border-slate-800 pb-2 flex items-center gap-2">
+                <Box
+                  size={18}
+                  className="text-blue-500"
+                />{" "}
+                Engineer's Note
+              </h3>
+              <p className="text-sm text-slate-400 leading-relaxed italic">
+                {t.description ||
+                  "Premium grade tire engineered for maximum stability and performance. Optimized for durability across various environmental thresholds."}
+              </p>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Technical Specifications Section */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Technical Specifications
-          </h2>
-          <p className="text-xl text-white/70">
-            Detailed engineering specifications and performance metrics
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-6">
-          {/* Performance Specs */}
-          <SpecCard
-            title="Performance"
-            icon={<Zap className="w-6 h-6 text-yellow-400" />}
-            specs={[
-              { label: "Speed Rating", value: speedRatingRange },
-              { label: "Load Capacity", value: loadCapacity },
-              { label: "Traction Grade", value: tractionGradeRange },
-              { label: "Temperature Grade", value: temperatureGradeRange },
-            ]}
-            className="from-yellow-500/10 to-orange-500/10 border-yellow-500/20"
-          />
-
-          {/* Dimensions */}
-          <SpecCard
-            title="Dimensions"
-            icon={<Shield className="w-6 h-6 text-blue-400" />}
-            specs={[
-              { label: "Section Width", value: sectionWidth },
-              { label: "Overall Diameter", value: overallDiameter },
-              { label: "Tread Depth", value: treadDepth },
-              { label: "Rim Width Range", value: rimWidthRange },
-            ]}
-            className="from-blue-500/10 to-cyan-500/10 border-blue-500/20"
-          />
-
-          {/* Construction */}
-          <SpecCard
-            title="Construction"
-            icon={<Award className="w-6 h-6 text-purple-400" />}
-            specs={[
-              { label: "Construction Type", value: constructionType },
-              { label: "Tire Type", value: tireType },
-              { label: "Tread Pattern", value: treadPattern },
-              { label: "Load Range", value: loadRange },
-            ]}
-            className="from-purple-500/10 to-pink-500/10 border-purple-500/20"
-          />
-
-          {/* Warranty & Quality */}
-          <SpecCard
-            title="Warranty & Quality"
-            icon={<CheckCircle className="w-6 h-6 text-green-400" />}
-            specs={[
-              { label: "Mileage Warranty", value: mileageWarrantyRange },
-              { label: "Treadwear Grade", value: treadwearGradeRange },
-              { label: "Product Line", value: productLine },
-              { label: "Condition", value: conditionInfo },
-            ]}
-            className="from-green-500/10 to-teal-500/10 border-green-500/20"
-          />
-        </div>
-      </div>
-
-      {/* Description Section */}
-      <div className="max-w-4xl mx-auto px-6 pb-16">
-        <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-3xl p-12 shadow-2xl">
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">
-            Product Description
-          </h2>
-          <div className="prose prose-invert max-w-none">
-            <p className="text-lg text-white/80 leading-relaxed">
-              {description ||
-                "This premium tire offers exceptional performance, durability, and safety for your vehicle. Engineered with advanced materials and cutting-edge technology to deliver superior traction, handling, and comfort in all driving conditions."}
-            </p>
+        {/* 📦 Installation & Addons Section */}
+        {(t.installationService ||
+          (t.addonServices && t.addonServices.length > 0)) && (
+          <div className="mt-16 bg-[#0f1115] border border-slate-800 rounded-[40px] p-10 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/5 blur-[100px]" />
+            <h2 className="text-2xl font-black italic uppercase text-white mb-8 flex items-center gap-3">
+              <Thermometer className="text-blue-500" /> Authorized Services
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 relative z-10">
+              {t.installationService && (
+                <div className="flex items-center justify-between p-6 bg-blue-600/5 rounded-3xl border border-blue-500/20">
+                  <div>
+                    <p className="text-[10px] font-bold text-blue-400 uppercase">
+                      Primary Service
+                    </p>
+                    <h4 className="text-xl font-black italic text-white uppercase">
+                      {t.installationService}
+                    </h4>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-2xl font-black italic text-blue-400">
+                      ${t.installationPrice}
+                    </span>
+                  </div>
+                </div>
+              )}
+              {t.addonServices && t.addonServices.length > 0 && (
+                <div className="space-y-4">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    Service Enhancements
+                  </p>
+                  {t.addonServices.map((service: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="flex justify-between items-center py-3 border-b border-slate-800 last:border-0">
+                      <span className="text-slate-300 font-bold italic text-sm">
+                        {service.name}
+                      </span>
+                      <span className="text-white font-black italic">
+                        ${service.price}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Lightbox Modal */}
-      {showLightbox && images && images.length > 0 && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-          <div className="relative max-w-4xl max-h-full">
-            <button
-              onClick={() => setShowLightbox(false)}
-              className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors">
-              <X className="w-8 h-8" />
-            </button>
+      {/* 🖼️ Lightbox Modal */}
+      {showLightbox && (
+        <div className="fixed inset-0 bg-black/95 z-[999] flex items-center justify-center p-4 backdrop-blur-md">
+          <button
+            onClick={() => setShowLightbox(false)}
+            className="absolute top-8 right-8 text-white hover:rotate-90 transition-transform duration-300">
+            <X size={40} />
+          </button>
+          <div className="relative w-full max-w-5xl h-[80vh]">
             <Image
-              src={`${envConfig.base_url}${images[currentImageIndex]}`}
-              alt={`${name} - full size`}
-              width={800}
-              height={800}
-              className="max-w-full max-h-full object-contain rounded-2xl"
+              src={`${envConfig.base_url}${t.images[currentImageIndex]}`}
+              alt="zoom"
+              fill
+              className="object-contain"
             />
           </div>
         </div>
@@ -386,122 +413,70 @@ export default function TireDetailPage({ params }: { params: { id: string } }) {
   );
 }
 
-function PremiumPricingCard({
-  price,
-  discountPrice,
-  savings,
-  savingsPercent,
-  stockQuantity,
-}: {
-  price: number;
-  discountPrice: number;
-  savings: number;
-  savingsPercent: number;
-  stockQuantity: number;
-}) {
-  return (
-    <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-xl border border-amber-500/20 rounded-3xl p-8 shadow-2xl">
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <h3 className="text-2xl font-bold text-white mb-2">Pricing</h3>
-          {savings > 0 && (
-            <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-500/30 rounded-full px-4 py-2">
-              <Star className="w-4 h-4 text-green-400" />
-              <span className="text-green-400 font-semibold text-sm">
-                Save {savingsPercent}%
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
+// ---------------------------------------------------------------------------
+// 🧱 Helper Components (Shared Design Logic)
+// ---------------------------------------------------------------------------
 
-      <div className="space-y-4 mb-6">
-        {price && discountPrice && discountPrice < price ? (
-          <div className="space-y-2">
-            <div className="flex items-center gap-4">
-              <span className="text-4xl font-black text-white">
-                ${discountPrice.toFixed(2)}
-              </span>
-              <span className="text-xl text-white/60 line-through">
-                ${price.toFixed(2)}
-              </span>
-            </div>
-            <p className="text-green-400 font-semibold">
-              You save ${savings.toFixed(2)}
-            </p>
-          </div>
-        ) : (
-          <span className="text-4xl font-black text-white">
-            ${(price || 0).toFixed(2)}
-          </span>
-        )}
-      </div>
-
-      {stockQuantity && (
-        <div className="flex items-center gap-2 ">
-          <CheckCircle className="w-5 h-5 text-green-400" />
-          <span className="text-white/80">
-            {stockQuantity > 10 ? "In Stock" : `Only ${stockQuantity} left`}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SpecItem({
+function QuickSpec({
   icon,
   label,
   value,
 }: {
-  icon: React.ReactNode;
+  icon: any;
   label: string;
   value: any;
 }) {
   return (
-    <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl">
-      <div className="text-blue-400">{icon}</div>
-      <div>
-        <div className="text-white/70 text-sm">{label}</div>
-        <div className="text-white font-semibold">{value || "N/A"}</div>
+    <div className="bg-[#0f1115] border border-slate-800 rounded-2xl p-4 transition-all hover:border-blue-500/50 group">
+      <div className="text-slate-500 group-hover:text-blue-400 transition-colors mb-2">
+        {icon}
       </div>
+      <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">
+        {label}
+      </p>
+      <p className="text-sm font-black text-slate-200 uppercase italic truncate">
+        {value || "---"}
+      </p>
     </div>
   );
 }
 
-function SpecCard({
+function SpecCategoryCard({
   title,
   icon,
   specs,
-  className,
 }: {
   title: string;
-  icon: React.ReactNode;
+  icon: any;
   specs: { label: string; value: any }[];
-  className?: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "bg-gradient-to-br backdrop-blur-xl border rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]",
-        className
-      )}>
+    <div className="bg-[#0f1115] border border-slate-800 rounded-[32px] p-8 shadow-lg hover:border-slate-700 transition-all">
       <div className="flex items-center gap-3 mb-6">
         {icon}
-        <h3 className="text-xl font-bold text-white">{title}</h3>
+        <h3 className="text-lg font-black uppercase italic text-white tracking-tight">
+          {title}
+        </h3>
       </div>
       <div className="space-y-4">
-        {specs.map((spec, index) => (
+        {specs.map((spec, idx) => (
           <div
-            key={index}
-            className="flex justify-between items-center">
-            <span className="text-white/70 text-sm">{spec.label}</span>
-            <span className="text-white font-semibold text-sm">
-              {spec.value || "N/A"}
+            key={idx}
+            className="flex justify-between items-center group">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-tighter">
+              {spec.label}
+            </span>
+            <span className="text-sm font-black text-slate-300 uppercase italic group-hover:text-white transition-colors">
+              {spec.value ?? "N/A"}
             </span>
           </div>
         ))}
       </div>
     </div>
   );
+}
+
+// 📋 Icons not present in standard lucide for this set
+function ClipboardCheck(props: any) {
+  return <CheckCircle {...props} />;
 }

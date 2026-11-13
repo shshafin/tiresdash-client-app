@@ -38,18 +38,38 @@ export const Navbar = () => {
     setIsVehicleModalOpen(true);
   };
 
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+  }, [isMenuOpen]);
+
   const loadVehicles = () => {
     try {
       if (typeof window !== "undefined") {
         const savedVehicles = localStorage.getItem("userVehicles");
-        if (savedVehicles) {
-          const list = JSON.parse(savedVehicles);
-          const vehicles = Array.isArray(list) ? list : [list];
-          if (vehicles.length > 0)
-            setLatestModel(vehicles[vehicles.length - 1].model || "");
+
+        // যদি ডাটা না থাকে বা এম্পটি হয়, তবে স্টেট ক্লিয়ার করে দাও
+        if (!savedVehicles) {
+          setLatestModel("");
+          return;
+        }
+
+        const list = JSON.parse(savedVehicles);
+        const vehicles = Array.isArray(list) ? list : [list];
+
+        if (vehicles.length > 0) {
+          // সবশেষ গাড়িটি সেট করো
+          setLatestModel(vehicles[vehicles.length - 1].model || "");
+        } else {
+          // যদি লিস্ট খালি হয়ে যায় (সব ডিলিট করার পর), তবে নাম মুছে দাও
+          setLatestModel("");
         }
       }
     } catch (err) {
+      console.error("Error syncing garage:", err);
       setLatestModel("");
     }
   };
@@ -69,7 +89,8 @@ export const Navbar = () => {
       <HeroUINavbar
         maxWidth="full"
         position="sticky"
-        className="bg-white/90 dark:bg-[#0f1115]/90 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800 h-auto py-4"
+        /* ডেস্কটপে py-4 থাকবে যাতে তোর আগের ডিজাইন ঠিক থাকে, মোবাইলে h-20 ফিক্সড */
+        className="bg-white/90 dark:bg-[#0f1115]/90 backdrop-blur-xl border-b border-gray-100 dark:border-gray-800 md:h-auto h-20 md:py-4 z-[100]"
         isMenuOpen={isMenuOpen}
         onMenuOpenChange={setIsMenuOpen}>
         {/* --- DESKTOP & TABLET CONTAINER --- */}
@@ -84,7 +105,6 @@ export const Navbar = () => {
             </NextLink>
           </NavbarBrand>
 
-          {/* ✅ মাঝখানের পার্ট: বড় স্ক্রিনে মেনু দেখাবে, ১৩৫০px এর নিচে শুধু সাপোর্ট বার */}
           <div className="flex flex-col items-center gap-3 flex-1">
             <div className="flex items-center gap-6">
               <NextLink
@@ -106,14 +126,12 @@ export const Navbar = () => {
               </div>
             </div>
 
-            {/* ১৩৫০px এর বেশি হলে ডেস্কটপ মেনু দেখাবে, কম হলে হাইড হয়ে ড্রয়ারে চলে যাবে */}
             <div className="hidden min-[1350px]:block">
               <DesktopNavItems />
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {/* ✅ "RACE MENU" Button for 768px to 1350px */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="min-[1350px]:hidden flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-xl font-black uppercase text-[10px] italic shadow-lg hover:bg-orange-700 transition-all">
@@ -154,7 +172,7 @@ export const Navbar = () => {
 
         {/* --- MOBILE NAVBAR (<768px) --- */}
         <NavbarContent
-          className="md:hidden w-full h-16 px-4"
+          className="md:hidden w-full h-full px-2"
           justify="start">
           <NavbarBrand>
             <NextLink
@@ -162,20 +180,20 @@ export const Navbar = () => {
               onClick={() => setIsMenuOpen(false)}>
               <Image
                 src="/logo.png"
-                height={45}
-                width={45}
+                height={40}
+                width={40}
                 alt="logo"
                 className="object-contain"
               />
             </NextLink>
           </NavbarBrand>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <NextLink
               href="/cart"
               onClick={() => setIsMenuOpen(false)}
-              className="relative p-2.5 bg-orange-600 rounded-xl text-white">
-              <ShoppingCart size={20} />
+              className="relative p-2 bg-orange-600 rounded-xl text-white">
+              <ShoppingCart size={18} />
               <Zap
                 size={8}
                 className="absolute -top-1 -right-1 text-yellow-400 fill-yellow-400 animate-pulse"
@@ -185,7 +203,7 @@ export const Navbar = () => {
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className={clsx(
-                "w-11 h-11 rounded-xl flex flex-col justify-center items-center transition-all border",
+                "w-10 h-10 rounded-xl flex flex-col justify-center items-center transition-all border",
                 isMenuOpen
                   ? "bg-orange-600 border-orange-500"
                   : "bg-gray-900 border-gray-800"
@@ -193,19 +211,19 @@ export const Navbar = () => {
               <div className="flex flex-col gap-1">
                 <span
                   className={clsx(
-                    "h-0.5 w-5 bg-white transition-all",
-                    isMenuOpen ? "rotate-45 translate-y-1.5" : ""
+                    "h-0.5 w-4 bg-white transition-all",
+                    isMenuOpen ? "rotate-45 translate-y-1" : ""
                   )}
                 />
                 <span
                   className={clsx(
-                    "h-0.5 w-3 bg-white self-end transition-all",
+                    "h-0.5 w-2.5 bg-white self-end transition-all",
                     isMenuOpen ? "opacity-0" : ""
                   )}
                 />
                 <span
                   className={clsx(
-                    "h-0.5 w-5 bg-white transition-all",
+                    "h-0.5 w-4 bg-white transition-all",
                     isMenuOpen ? "-rotate-45 -translate-y-1.5" : ""
                   )}
                 />
@@ -214,12 +232,14 @@ export const Navbar = () => {
           </div>
         </NavbarContent>
 
-        {/* --- FULL MENU DRAWER (Mobile & Tablet) --- */}
-        <NavbarMenu className="bg-white dark:bg-[#0f1115] pt-8 px-4">
-          <div className="flex flex-col h-full">
+        {/* --- FULL MENU DRAWER --- */}
+        {/* ডেস্কটপ ও মোবাইলের জন্য আলাদা top ভ্যালু */}
+        <NavbarMenu className="bg-white dark:bg-[#0f1115] px-6 fixed md:top-[120px] top-[80px] left-0 right-0 bottom-0 z-[99] overflow-y-auto border-t dark:border-gray-800">
+          <div className="flex flex-col h-full pt-6">
             <MobileNavItems closeMenu={() => setIsMenuOpen(false)} />
-            <div className="mt-auto pb-10 space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#1a1d23] rounded-2xl border">
+
+            <div className="mt-12 pb-24 space-y-4">
+              <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#1a1d23] rounded-2xl border border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <SunMoon
                     className="text-orange-500"

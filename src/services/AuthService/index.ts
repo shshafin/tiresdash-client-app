@@ -12,13 +12,10 @@ import { FieldValues } from "react-hook-form";
 export const registerUser = async (userData: FieldValues) => {
   try {
     const { data } = await axiosInstance.post("/users/create", userData);
-    // if (data?.success) {
-    //   (await cookies()).set("accessToken", data?.data?.accessToken);
-    //   (await cookies()).set("refresh_token", data?.data?.refreshToken);
-    // }
     return data;
   } catch (error: any) {
-    throw new Error(error);
+    const message = error?.response?.data?.message || "Registration failed";
+    throw new Error(message);
   }
 };
 
@@ -31,10 +28,8 @@ export const loginUser = async (userData: FieldValues) => {
       throw new Error(data?.message || "Login failed");
     }
 
-    console.log(data, "data from loginUser");
     return data;
   } catch (error: any) {
-    console.error("Login error:", error);
     throw new Error(
       error?.response?.data?.message ||
         error?.message ||
@@ -54,34 +49,40 @@ export const logoutUser = async () => {
         "Content-Type": "application/json",
       },
     });
-  } catch (error) {
-    console.error("Logout failed:", error);
-  }
+  } catch (error) {}
 };
 
 // ! Get Current User
 // let cachedUser: any = null; // In-memory cache
 
 export const getCurrentUser = async () => {
-  // if (cachedUser) return cachedUser; // Return cached user data if available
-
   const accessToken = (await cookies()).get("accessToken")?.value;
 
   if (!accessToken) return null;
 
   const decodedToken = jwtDecode<any>(accessToken);
 
-  if (!decodedToken?.userEmail) {
+  // টোকেন ডিকোড করার পর যদি ইমেইল বা রোল না থাকে
+  if (!decodedToken?.userEmail || !decodedToken?.role) {
     return null;
   }
 
-  // Fetch the user data from API
-  const res =
-    (await axiosInstance.get(`/users/${decodedToken.userEmail}`)) || {};
-  console.log(res, "res from AuthService");
-  console.log(res?.data?.data, "res?.data?.data from AuthService");
+  let res: any;
 
-  return res?.data?.data;
+  try {
+    // 🚀 লজিক: রোল যদি fleet_user হয় তবে ফ্লিট এন্ডপয়েন্টে যাও
+    if (decodedToken.role === "fleet_user") {
+      res = await axiosInstance.get("/fleet-users/profile/me");
+    } else {
+      // নাহলে রেগুলার ইউজার এন্ডপয়েন্টে (Admin/User)
+      res = await axiosInstance.get(`/users/${decodedToken.userEmail}`);
+    }
+
+    return res?.data?.data;
+  } catch (error) {
+    console.error("Error fetching current user:", error);
+    return null;
+  }
 };
 
 export const changePassword = async (passwordData: any): Promise<any> => {
@@ -98,11 +99,11 @@ export const changePassword = async (passwordData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
     throw new Error("Failed to change password!");
   }
 };
 
+// ! Forgot Password (এটাতেও জেনেরিক মেসেজ ছিল, ঠিক করে দিলাম)
 export const forgotPassword = async (userData: FieldValues) => {
   try {
     const { data } = await axiosInstance.post(
@@ -111,7 +112,8 @@ export const forgotPassword = async (userData: FieldValues) => {
     );
     return data;
   } catch (error: any) {
-    throw new Error("something went wrong");
+    const message = error?.response?.data?.message || "Something went wrong";
+    throw new Error(message);
   }
 };
 

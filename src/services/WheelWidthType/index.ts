@@ -16,7 +16,7 @@ export const createWheelWidthType = async (wheelWidthTypeData: any): Promise<any
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create wheelWidth-type");
   }
 };
@@ -38,7 +38,7 @@ export const updateWheelWidthType = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update wheelWidth-type");
   }
 };
@@ -48,7 +48,7 @@ export const deleteWheelWidthType = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/wheel-width-type/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete wheelWidth-type");
   }
 };

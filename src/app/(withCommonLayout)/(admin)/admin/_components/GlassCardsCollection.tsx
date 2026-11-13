@@ -17,90 +17,77 @@ import {
   Users,
 } from "lucide-react";
 import { Suspense } from "react";
-import { DataError } from "./DataFetchingStates";
 import GlassCard from "./GlassCard";
 import GlassCardSkeleton from "./GlassCardsCollectionSkeleton";
+import { DataError } from "./DataFetchingStates";
 
 export default async function GlassCardsCollection() {
-  try {
-    const getCategoriesPromise = getCategories(undefined);
-    const getMakesPromise = getMakes({});
-    const getDrivingTypesPromise = getDrivingTypes();
-    const getYearsPromise = getYears({});
-    const getTrimsPromise = getTrims({});
-    const getUsersPromise = getUsers();
-    const getBrandsPromise = getBrands({});
-    const getModelsPromise = getModels({});
+  const stats = [
+    {
+      title: "Total Users",
+      promise: getUsers(),
+      icon: <Users size={20} />,
+      accent: "orange",
+    },
+    {
+      title: "Categories",
+      promise: getCategories(undefined),
+      icon: <Layers3 size={20} />,
+      accent: "blue",
+    },
+    {
+      title: "Car Makes",
+      promise: getMakes({}),
+      icon: <Car size={20} />,
+      accent: "rose",
+    },
+    {
+      title: "Drive Types",
+      promise: getDrivingTypes(),
+      icon: <BarChart3 size={20} />,
+      accent: "emerald",
+    },
+    {
+      title: "Model Years",
+      promise: getYears({}),
+      icon: <Calendar size={20} />,
+      accent: "amber",
+    },
+    {
+      title: "Trims",
+      promise: getTrims({}),
+      icon: <Scissors size={20} />,
+      accent: "cyan",
+    },
+    {
+      title: "Models",
+      promise: getModels({}),
+      icon: <Boxes size={20} />,
+      accent: "indigo",
+    },
+    {
+      title: "Tire Brands",
+      promise: getBrands({}),
+      icon: <Signature size={20} />,
+      accent: "red",
+    },
+  ];
 
+  try {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        <Suspense fallback={<GlassCardSkeleton />}>
-          <GlassCard
-            dataFetchingPromise={getUsersPromise}
-            title="Registered Users"
-            icon={<Users className="w-6 h-6 text-white" />}
-            color="from-indigo-500 to-purple-600"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          <GlassCard
-            title="Categories Available"
-            dataFetchingPromise={getCategoriesPromise}
-            icon={<Layers3 className="w-6 h-6 text-white" />}
-            color="from-green-500 to-teal-600"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          <GlassCard
-            title="Car Brands (Makes)"
-            dataFetchingPromise={getMakesPromise}
-            icon={<Car className="w-6 h-6 text-white" />}
-            color="from-orange-500 to-pink-600"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          <GlassCard
-            title="Drive Types Available"
-            dataFetchingPromise={getDrivingTypesPromise}
-            icon={<BarChart3 className="w-6 h-6 text-white" />}
-            color="from-blue-500 to-cyan-600"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          {" "}
-          <GlassCard
-            title="Model Years Supported"
-            dataFetchingPromise={getYearsPromise}
-            icon={<Calendar className="w-6 h-6 text-white" />}
-            color="from-fuchsia-500 to-rose-500"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          <GlassCard
-            title="Trims Available"
-            dataFetchingPromise={getTrimsPromise}
-            icon={<Scissors className="w-6 h-6 text-white" />}
-            color="from-teal-500 to-teal-900"
-          />
-        </Suspense>{" "}
-        <Suspense fallback={<GlassCardSkeleton />}>
-          {" "}
-          <GlassCard
-            title="Models Available"
-            dataFetchingPromise={getModelsPromise}
-            icon={<Boxes className="w-6 h-6 text-white" />}
-            color="from-rose-600 to-rose-900"
-          />
-        </Suspense>
-        <Suspense fallback={<GlassCardSkeleton />}>
-          {" "}
-          <GlassCard
-            title="Tire Brands"
-            dataFetchingPromise={getBrandsPromise}
-            icon={<Signature className="w-6 h-6 text-white" />}
-            color="from-blue-600 to-blue-900"
-          />
-        </Suspense>{" "}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        {stats.map((stat: any, index: any): any => (
+          <Suspense
+            key={index}
+            fallback={<GlassCardSkeleton />}>
+            <GlassCard
+              title={stat.title}
+              dataFetchingPromise={stat.promise}
+              icon={stat.icon}
+              accent={stat.accent}
+            />
+          </Suspense>
+        ))}
       </div>
     );
   } catch (error) {

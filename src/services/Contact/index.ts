@@ -11,7 +11,7 @@ export const createContact = async (ContactData: any): Promise<any> => {
     });
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create Contact");
   }
 };
@@ -29,7 +29,7 @@ export const updateContact = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update Contact");
   }
 };
@@ -39,7 +39,7 @@ export const deleteContact = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/contacts/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete Contact");
   }
 };

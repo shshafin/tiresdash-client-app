@@ -33,7 +33,7 @@ export default function MakesTable({
       case "make":
         return make?.make;
       // case "year":
-      //   console.log(make?.year?.year);
+
       //   return make?.year?.year;
       case "logo":
         return (

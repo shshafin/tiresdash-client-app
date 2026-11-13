@@ -2,125 +2,102 @@
 
 import { axiosInstance } from "@/src/lib/AxiosInstance";
 
-// Create fleet appointment
-export const createFleetAppointment = async (appointmentData: any): Promise<any> => {
+// ✅ ১. অ্যাপয়েন্টমেন্ট তৈরি (Multipart for files)
+export const createFleetAppointment = async (
+  formData: FormData
+): Promise<any> => {
   try {
-    const { data } = await axiosInstance.post("/fleet-appointments/create", appointmentData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
+    const { data } = await axiosInstance.post(
+      "/fleet-appointments/create",
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
     return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to create fleet appointment");
+  } catch (error: any) {
+    throw new Error(
+      error?.response?.data?.message || "Failed to create appointment"
+    );
   }
 };
 
-// Get all fleet appointments
+// ✅ ২. অ্যাডমিনের জন্য সব অ্যাপয়েন্টমেন্ট দেখা (Filters & Pagination)
 export const getAllFleetAppointments = async (params?: any): Promise<any> => {
   try {
     const { data } = await axiosInstance.get("/fleet-appointments", { params });
-
     return data;
   } catch (error: any) {
-    console.error(error);
-    throw new Error(error.message || "Failed to fetch fleet appointments");
+    throw new Error(
+      error?.response?.data?.message || "Failed to fetch all appointments"
+    );
   }
 };
 
-// Get single fleet appointment by ID
+// ✅ ৩. ফ্লিট ইউজারের নিজের অ্যাপয়েন্টমেন্ট দেখা
+export const getMyFleetAppointments = async (params?: any): Promise<any> => {
+  try {
+    const { data } = await axiosInstance.get(
+      "/fleet-appointments/my-appointments",
+      { params }
+    );
+    return data;
+  } catch (error: any) {
+    throw new Error(
+      error?.response?.data?.message || "Failed to fetch your appointments"
+    );
+  }
+};
+
+// ✅ ৪. সিঙ্গেল অ্যাপয়েন্টমেন্ট ডিটেইলস
 export const getSingleFleetAppointment = async (id: string): Promise<any> => {
   try {
     const { data } = await axiosInstance.get(`/fleet-appointments/${id}`);
-
     return data;
   } catch (error: any) {
-    console.error(error);
-    throw new Error(error.message || "Failed to fetch fleet appointment");
+    throw new Error("Failed to fetch appointment details");
   }
 };
 
-// Update fleet appointment
-export const updateFleetAppointment = async (id: string, appointmentData: any): Promise<any> => {
+// ✅ ৫. স্ট্যাটাস আপডেট (Admin Only)
+export const updateAppointmentStatus = async (
+  id: string,
+  status: string
+): Promise<any> => {
   try {
-    const { data } = await axiosInstance.patch(`/fleet-appointments/${id}`, appointmentData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
+    const { data } = await axiosInstance.patch(
+      `/fleet-appointments/${id}/status`,
+      { status }
+    );
     return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to update fleet appointment");
+  } catch (error: any) {
+    throw new Error("Failed to update status");
   }
 };
 
-// Update fleet reference
-export const updateFleetRef = async (id: string, fleetRefData: any): Promise<any> => {
+// ✅ ৬. ফ্লিট রেফারেন্স (Contact Info) আপডেট
+// যেহেতু তোর ব্যাকএন্ডে জেনারেল 'updateFleetAppointment' আছে, আমরা সেটিই ইউজ করছি
+export const updateFleetAppointmentDetails = async (
+  id: string,
+  payload: any
+): Promise<any> => {
   try {
-    const { data } = await axiosInstance.patch(`/fleet-appointments/${id}/fleet-ref`, fleetRefData, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
+    const { data } = await axiosInstance.patch(
+      `/fleet-appointments/${id}`,
+      payload
+    );
     return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to update fleet reference");
+  } catch (error: any) {
+    throw new Error("Failed to update manifest details");
   }
 };
 
-// Delete fleet appointment
+// ✅ ৭. অ্যাপয়েন্টমেন্ট ডিলিট
 export const deleteFleetAppointment = async (id: string): Promise<any> => {
   try {
     const { data } = await axiosInstance.delete(`/fleet-appointments/${id}`);
     return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to delete fleet appointment");
-  }
-};
-
-// Get appointments by vehicle ID
-export const getAppointmentsByVehicle = async (vehicleId: string): Promise<any> => {
-  try {
-    const { data } = await axiosInstance.get(`/fleet-appointments/vehicle/${vehicleId}`);
-
-    return data;
   } catch (error: any) {
-    console.error(error);
-    throw new Error(error.message || "Failed to fetch appointments for vehicle");
-  }
-};
-
-// Update appointment status
-export const updateAppointmentStatus = async (id: string, statusData: any): Promise<any> => {
-  try {
-    const { data } = await axiosInstance.patch(`/fleet-appointments/${id}/status`, statusData, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    return data;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to update appointment status");
-  }
-};
-
-// Get upcoming appointments
-export const getUpcomingAppointments = async (params?: any): Promise<any> => {
-  try {
-    const { data } = await axiosInstance.get("/fleet-appointments/upcoming/appointments", { params });
-
-    return data;
-  } catch (error: any) {
-    console.error(error);
-    throw new Error(error.message || "Failed to fetch upcoming appointments");
+    throw new Error("Failed to delete appointment");
   }
 };

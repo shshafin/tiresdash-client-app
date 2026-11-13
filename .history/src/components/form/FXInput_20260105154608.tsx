@@ -1,0 +1,56 @@
+"use client";
+
+import { IInput } from "@/src/types";
+import { Input } from "@heroui/input";
+import React from "react";
+import { useFormContext } from "react-hook-form";
+
+interface IProps extends IInput {
+  rules?: any; // React Hook Form validation rules
+  placeholder?: string; // Optional placeholder
+}
+
+export default function FXInput({
+  variant = "bordered",
+  size = "md",
+  required = false,
+  type = "text",
+  label,
+  name,
+  isClearable = true,
+  defaultValue = "",
+  placeholder = "",
+  rules,
+}: IProps) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext();
+
+  const errorMessage = errors?.[name]?.message as string | undefined;
+
+  return (
+    <div className="flex flex-col gap-1 w-full">
+      <Input
+        {...register(name, rules)}
+        variant={variant}
+        size={size}
+        required={required}
+        type={type}
+        label={label}
+        placeholder={placeholder}
+        isClearable={isClearable}
+        isInvalid={!!errorMessage}
+        errorMessage={errorMessage}
+        defaultValue={defaultValue}
+        classNames={{
+          label:
+            "text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400",
+          input: "text-sm",
+          inputWrapper:
+            "rounded-xl border-gray-200 dark:border-gray-800 hover:border-orange-500 dark:hover:border-orange-500 transition-colors",
+        }}
+      />
+    </div>
+  );
+}

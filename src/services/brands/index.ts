@@ -12,7 +12,7 @@ export const createBrand = async (BrandData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create Brand");
   }
 };
@@ -27,7 +27,7 @@ export const updateBrand = async (id: string, BrandData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update Brand");
   }
 };
@@ -37,7 +37,7 @@ export const deleteBrand = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/brand/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to delete Brand");
   }
 };

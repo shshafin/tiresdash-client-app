@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const CreateServicePage = () => {
-  return (
-    <div>page</div>
-  )
-}
+  return <div>page</div>;
+};
 
-export default CreateServicePage
+export default CreateServicePage;

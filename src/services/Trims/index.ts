@@ -12,7 +12,7 @@ export const createTrim = async (trimData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create trim");
   }
 };
@@ -27,7 +27,7 @@ export const updateTrim = async (id: string, trimData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update trim");
   }
 };
@@ -37,7 +37,7 @@ export const deleteTrim = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/trims/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to delete trim");
   }
 };

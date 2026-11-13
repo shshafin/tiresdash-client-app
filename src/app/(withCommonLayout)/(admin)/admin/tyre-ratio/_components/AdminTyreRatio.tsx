@@ -73,7 +73,7 @@ export default function AdminTyreRatio() {
     id: selectedTireRatio?._id,
   }); // Tire ratio deletion handler
   const { data: tyreRatios, isLoading, isError, refetch } = useGetTireRatios({}); // Get existing tyre ratios
-  console.log(tyreRatios);
+
 
   // Client-side pagination
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -105,7 +105,7 @@ export default function AdminTyreRatio() {
   };
 
   const onEditSubmit: SubmitHandler<FieldValues> = async (data) => {
-    console.log(data);
+  
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value as string);

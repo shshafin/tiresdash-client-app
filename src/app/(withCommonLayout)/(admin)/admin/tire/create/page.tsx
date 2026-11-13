@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@heroui/button";
-import { useDisclosure } from "@heroui/modal";
 import FXInput from "@/src/components/form/FXInput";
 import {
   FieldValues,
@@ -9,15 +8,28 @@ import {
   SubmitHandler,
   useForm,
 } from "react-hook-form";
-
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-
 import { ChangeEvent, useState } from "react";
-
-import { UploadCloud, Plus, Trash2 } from "lucide-react";
+import {
+  UploadCloud,
+  Plus,
+  Trash2,
+  Zap,
+  Settings,
+  Ruler,
+  BarChart4,
+  DollarSign,
+  Image as ImageIcon,
+  Briefcase,
+  X,
+} from "lucide-react";
 import { Divider } from "@heroui/divider";
 import { useCreateTire } from "@/src/hooks/tire.hook";
+import { motion, AnimatePresence } from "framer-motion";
+
+// Import all selects (Logic remains same as your code) // Assuming grouped hooks or import individually
+
 import { useGetYears } from "@/src/hooks/years.hook";
 import { useGetTrims } from "@/src/hooks/trim.hook";
 import { useGetModels } from "@/src/hooks/model.hook";
@@ -38,908 +50,693 @@ interface AddonService {
 
 export default function AdminTirePage() {
   const queryClient = useQueryClient();
-  const { onClose } = useDisclosure();
-
   const methods = useForm();
-  const { handleSubmit } = methods;
-  const [imageFiles, setImageFiles] = useState<File[] | []>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[] | []>([]);
+  const { handleSubmit, reset, register } = methods;
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [addonServices, setAddonServices] = useState<AddonService[]>([
-    { name: '', price: 0 }
+    { name: "", price: 0 },
   ]);
 
   const { mutate: handleCreateTire, isPending: createTirePending } =
     useCreateTire({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["GET_TIRES"] });
-        toast.success("Tire created successfully");
-        methods.reset();
-        setAddonServices([{ name: '', price: 0 }]);
+        toast.success("New Spec Unit Deployed Successfully!");
+        reset();
+        setAddonServices([{ name: "", price: 0 }]);
         setImageFiles([]);
         setImagePreviews([]);
-        onClose();
       },
     });
 
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
     const formData = new FormData();
-    
-    // Filter out empty addon services
-    const validAddonServices = addonServices.filter(service => 
-      service.name?.trim() !== '' && (service.price || 0) > 0
+    const validAddonServices = addonServices.filter(
+      (s) => s.name?.trim() !== "" && (s.price || 0) > 0
     );
-
-    // Remove empty addon services
-    const filteredAddonServices = validAddonServices.length > 0 ? validAddonServices : undefined;
 
     const tireData = {
       ...data,
-      year: data.year, // Already ObjectId from select
-      make: data.make, // Already ObjectId from select
-      model: data.model, // Already ObjectId from select
-      trim: data.trim, // Already ObjectId from select
-      tireSize: data.tyreSize, // Already ObjectId from select
-      drivingType: data.drivingType, // Already ObjectId from select
-      brand: data.brand, // Already ObjectId from select
-      category: data.category, // Already ObjectId from select
-      width: data.width, // Already ObjectId from select (not number!)
-      ratio: data.ratio, // Already ObjectId from select (not number!)
-      diameter: data.diameter, // Already ObjectId from select (not number!)
-      vehicleType: data.vehicleType, // Already ObjectId from select
-      installationService: data.installationService || undefined,
-      installationPrice: data.installationPrice ? Number(data.installationPrice) : undefined,
-      addonServices: filteredAddonServices,
-      description: data.description || '',
-      productLine: data.productLine || '',
-      unitName: data.unitName || '',
-      conditionInfo: data.conditionInfo || '',
-      grossWeightRange: data.grossWeightRange || '',
-      gtinRange: data.gtinRange || '',
-      loadIndexRange: data.loadIndexRange || '',
-      mileageWarrantyRange: data.mileageWarrantyRange || '',
-      maxAirPressureRange: data.maxAirPressureRange || '',
-      speedRatingRange: data.speedRatingRange || '',
-      sidewallDescriptionRange: data.sidewallDescriptionRange || '',
-      temperatureGradeRange: data.temperatureGradeRange || '',
-      sectionWidthRange: data.sectionWidthRange || '',
-      wheelRimDiameterRange: data.wheelRimDiameterRange || '',
-      tractionGradeRange: data.tractionGradeRange || '',
-      treadDepthRange: data.treadDepthRange || '',
-      treadWidthRange: data.treadWidthRange || '',
-      overallWidthRange: data.overallWidthRange || '',
-      treadwearGradeRange: data.treadwearGradeRange || '',
+      installationPrice: data.installationPrice
+        ? Number(data.installationPrice)
+        : undefined,
+      addonServices:
+        validAddonServices.length > 0 ? validAddonServices : undefined,
       sectionWidth: Number(data.sectionWidth),
       overallDiameter: Number(data.overallDiameter),
       rimWidthRange: Number(data.rimWidthRange),
       treadDepth: Number(data.treadDepth),
       loadIndex: Number(data.loadIndex),
-      loadRange: data.loadRange || '',
       maxPSI: Number(data.maxPSI),
-      warranty: data.warranty || '',
-      aspectRatioRange: data.aspectRatioRange || '',
-      treadPattern: data.treadPattern || '',
       loadCapacity: Number(data.loadCapacity),
-      constructionType: data.constructionType || '',
-      tireType: data.tireType || '',
       price: Number(data.price),
-      discountPrice: data.discountPrice ? Number(data.discountPrice) : undefined,
-      twoSetDiscountPrice: data.twoSetDiscountPrice ? Number(data.twoSetDiscountPrice) : undefined,
-      fourSetDiscountPrice: data.fourSetDiscountPrice ? Number(data.fourSetDiscountPrice) : undefined,
+      discountPrice: data.discountPrice
+        ? Number(data.discountPrice)
+        : undefined,
+      twoSetDiscountPrice: data.twoSetDiscountPrice
+        ? Number(data.twoSetDiscountPrice)
+        : undefined,
+      fourSetDiscountPrice: data.fourSetDiscountPrice
+        ? Number(data.fourSetDiscountPrice)
+        : undefined,
       stockQuantity: Number(data.stockQuantity),
-      images: [] // Will be populated by backend after upload
+      images: [],
     };
 
     formData.append("data", JSON.stringify(tireData));
-
-    imageFiles.forEach((image) => {
-      formData.append("images", image);
-    });
-
+    imageFiles.forEach((image) => formData.append("images", image));
     handleCreateTire(formData);
   };
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
-
-    const newImageFiles = Array.from(files);
-    setImageFiles((prev) => [...prev, ...newImageFiles]);
-
-    newImageFiles.forEach((file) => {
+    const newFiles = Array.from(files);
+    setImageFiles((prev) => [...prev, ...newFiles]);
+    newFiles.forEach((file) => {
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = () =>
         setImagePreviews((prev) => [...prev, reader.result as string]);
-      };
       reader.readAsDataURL(file);
     });
   };
 
-  const handleAddonServiceChange = (index: number, field: keyof AddonService, value: string | number) => {
-    setAddonServices(prev => 
-      prev.map((service, i) => 
-        i === index 
-          ? { ...service, [field]: value }
-          : service
-      )
-    );
-  };
-
-  const addNewAddonService = () => {
-    setAddonServices(prev => [...prev, { name: '', price: 0 }]);
-  };
-
-  const removeAddonService = (index: number) => {
-    if (addonServices.length > 1) {
-      setAddonServices(prev => prev.filter((_, i) => i !== index));
-    }
-  };
-
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <div className="col-span-full">
-          <FormProvider {...methods}>
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="max-w-7xl mx-auto space-y-10 p-4">
-              
-              {/* General Info Section */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  General Information
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <FXInput
-                    label="Name"
-                    name="name"
-                    rules={{ required: "Name is required" }}
-                  />
-                  <FXInput
-                    label="Description"
-                    name="description"
-                  />
-                  <FXInput
-                    label="Product Line"
-                    name="productLine"
-                  />
-                  <FXInput
-                    label="Unit Name"
-                    name="unitName"
-                  />
-                  <FXInput
-                    label="Condition Info"
-                    name="conditionInfo"
-                  />
-                </div>
-              </div>
-
-              {/* Installation Service Section */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Installation Service
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <FXInput
-                    label="Installation Service Name"
-                    name="installationService"
-                    
-                  />
-                  <FXInput
-                    label="Installation Price ($)"
-                    name="installationPrice"
-                    type="number"
-                  />
-                </div>
-              </div>
-
-              {/* Addon Services Section */}
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-semibold text-default-900">
-                    Addon Services
-                  </h2>
-                  <Button
-                    type="button"
-                    onClick={addNewAddonService}
-                    className="bg-blue-600 text-white"
-                    startContent={<Plus size={16} />}
-                  >
-                    Add Service
-                  </Button>
-                </div>
-                <Divider />
-                <div className="space-y-4">
-                  {addonServices.map((service, index) => (
-                    <div key={index} className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <span className="text-default-600 font-medium">Service {index + 1}</span>
-                        {addonServices.length > 1 && (
-                          <Button
-                            type="button"
-                            onClick={() => removeAddonService(index)}
-                            size="sm"
-                            variant="flat"
-                            color="danger"
-                            className="min-w-8 h-8"
-                          >
-                            <Trash2 size={14} />
-                          </Button>
-                        )}
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          value={service.name || ''}
-                          onChange={(e) => handleAddonServiceChange(index, 'name', e.target.value)}
-                          placeholder="Service Name"
-                          className="w-full px-3 py-2 border-2 border-[#71717ab3] bg-default-50 rounded-lg"
-                        />
-                      </div>
-                      <div>
-                        <input
-                          type="number"
-                          value={service.price || 0}
-                          onChange={(e) => handleAddonServiceChange(index, 'price', parseFloat(e.target.value) || 0)}
-                          placeholder="Price ($)"
-                          min="0"
-                          step="0.01"
-                          className="w-full px-3 py-2 border-2 border-[#71717ab3] bg-default-50 rounded-lg"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tire Specification */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Tire Specifications
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <MakeSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <YearSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <ModelSelectForTire
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <TrimSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <CategorySelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <DrivingTypeSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <TyreSizeSelectForTire
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <BrandSelectForTire
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <VehicleSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <WidthSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <RatioSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <DiameterSelectForTyre
-                    defaultValue=""
-                    register={methods.register}
-                  />
-                  <FXInput
-                    label="Tread Pattern"
-                    name="treadPattern"
-                    rules={{ required: "Tread pattern is required" }}
-                  />
-                  <FXInput
-                    label="Tire Type"
-                    name="tireType"
-                    rules={{ required: "Tire type is required" }}
-                  />
-                  <FXInput
-                    label="Construction Type"
-                    name="constructionType"
-                    rules={{ required: "Construction type is required" }}
-                  />
-                  <FXInput
-                    label="Load Range"
-                    name="loadRange"
-                    rules={{ required: "Load range is required" }}
-                  />
-                  <FXInput
-                    label="Warranty"
-                    name="warranty"
-                    rules={{ required: "Warranty is required" }}
-                  />
-                </div>
-              </div>
-
-              {/* Dimensions & Measurements */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Dimensions & Measurements
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <FXInput
-                    label="Section Width"
-                    name="sectionWidth"
-                    type="number"
-                    rules={{
-                      required: "Section Width is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Overall Diameter"
-                    name="overallDiameter"
-                    type="number"
-                    rules={{
-                      required: "Overall Diameter is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Rim Width Range"
-                    name="rimWidthRange"
-                    type="number"
-                    rules={{
-                      required: "Rim Width Range is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Tread Depth"
-                    name="treadDepth"
-                    type="number"
-                    rules={{
-                      required: "Tread Depth is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Load Index"
-                    name="loadIndex"
-                    type="number"
-                    rules={{
-                      required: "Load Index is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Max PSI"
-                    name="maxPSI"
-                    type="number"
-                    rules={{
-                      required: "Max PSI is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Load Capacity"
-                    name="loadCapacity"
-                    type="number"
-                    rules={{
-                      required: "Load Capacity is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Range Values */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Range Values
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <FXInput
-                    label="Gross Weight Range"
-                    name="grossWeightRange"
-                  />
-                  <FXInput
-                    label="GTIN Range"
-                    name="gtinRange"
-                  />
-                  <FXInput
-                    label="Load Index Range"
-                    name="loadIndexRange"
-                  />
-                  <FXInput
-                    label="Mileage Warranty Range"
-                    name="mileageWarrantyRange"
-                  />
-                  <FXInput
-                    label="Max Air Pressure Range"
-                    name="maxAirPressureRange"
-                  />
-                  <FXInput
-                    label="Speed Rating Range"
-                    name="speedRatingRange"
-                  />
-                  <FXInput
-                    label="Sidewall Description Range"
-                    name="sidewallDescriptionRange"
-                  />
-                  <FXInput
-                    label="Temperature Grade Range"
-                    name="temperatureGradeRange"
-                  />
-                  <FXInput
-                    label="Section Width Range"
-                    name="sectionWidthRange"
-                  />
-                  <FXInput
-                    label="Wheel Rim Diameter Range"
-                    name="wheelRimDiameterRange"
-                  />
-                  <FXInput
-                    label="Traction Grade Range"
-                    name="tractionGradeRange"
-                  />
-                  <FXInput
-                    label="Tread Depth Range"
-                    name="treadDepthRange"
-                  />
-                  <FXInput
-                    label="Tread Width Range"
-                    name="treadWidthRange"
-                  />
-                  <FXInput
-                    label="Overall Width Range"
-                    name="overallWidthRange"
-                  />
-                  <FXInput
-                    label="Treadwear Grade Range"
-                    name="treadwearGradeRange"
-                  />
-                  <FXInput
-                    label="Aspect Ratio Range"
-                    name="aspectRatioRange"
-                    rules={{ required: "Aspect ratio range is required" }}
-                  />
-                </div>
-              </div>
-
-              {/* Pricing and Stock */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Pricing & Stock
-                </h2>
-                <Divider />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <FXInput
-                    label="Price"
-                    name="price"
-                    type="number"
-                    rules={{
-                      required: "Price is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                  <FXInput
-                    label="Discount Price"
-                    name="discountPrice"
-                    type="number"
-                  />
-                  <FXInput
-                    label="Two Set Discount Price"
-                    name="twoSetDiscountPrice"
-                    type="number"
-                  />
-                  <FXInput
-                    label="Four Set Discount Price"
-                    name="fourSetDiscountPrice"
-                    type="number"
-                  />
-                  <FXInput
-                    label="Stock Quantity"
-                    name="stockQuantity"
-                    type="number"
-                    rules={{
-                      required: "Stock Quantity is required",
-                      valueAsNumber: true,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Upload Images */}
-              <div className="space-y-6">
-                <h2 className="text-2xl font-semibold text-default-900">
-                  Upload Images
-                </h2>
-                <Divider />
-                <div className="space-y-4">
-                  <label
-                    htmlFor="images"
-                    className="flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-gray-300 bg-gray-50 text-gray-600 shadow-sm transition hover:border-gray-400 hover:bg-gray-100">
-                    <span className="text-md font-medium">Upload Images</span>
-                    <UploadCloud className="size-6" />
-                  </label>
-                  <input
-                    multiple
-                    className="hidden"
-                    id="images"
-                    name="images"
-                    type="file"
-                    onChange={handleImageChange}
-                  />
-                  {imagePreviews.length > 0 && (
-                    <div className="flex flex-wrap gap-4">
-                      {imagePreviews.map(
-                        (imageDataUrl: string, index: number) => (
-                          <div
-                            key={index}
-                            className="relative size-32 rounded-xl border-2 border-dashed border-gray-300 p-2">
-                            <img
-                              alt={`Preview ${index}`}
-                              className="h-full w-full object-cover rounded-md"
-                              src={imageDataUrl}
-                            />
-                          </div>
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-10">
-                <Button
-                  type="submit"
-                  className="w-full rounded bg-rose-600"
-                  disabled={createTirePending}>
-                  {createTirePending ? "Creating..." : "Create Tire"}
-                </Button>
-              </div>
-            </form>
-          </FormProvider>
+    <div className="max-w-[1400px] mx-auto space-y-10 pb-20">
+      {/* 🏎️ Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gray-100 dark:border-gray-800 pb-8">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-orange-600 mb-1">
+            <Zap
+              size={18}
+              fill="currentColor"
+            />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] italic text-gray-400">
+              Production Line
+            </span>
+          </div>
+          <h1 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
+            Forge New <span className="text-orange-600">Unit</span>
+          </h1>
+          <p className="text-sm text-gray-500 font-medium italic">
+            Configure full specifications for the inventory deployment.
+          </p>
         </div>
       </div>
+
+      <FormProvider {...methods}>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-12">
+          {/* Section 1: Core Profile */}
+          <FormSection
+            title="Core Profile"
+            icon={<Settings size={20} />}
+            color="orange">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <FXInput
+                label="Unit Name"
+                name="name"
+                rules={{ required: "Required" }}
+                placeholder="e.g. Pilot Sport 4S"
+              />
+              <FXInput
+                label="Product Line"
+                name="productLine"
+                placeholder="Performance Line"
+              />
+              <FXInput
+                label="Unit Name (Short)"
+                name="unitName"
+                placeholder="Unit code"
+              />
+              <div className="md:col-span-2">
+                <FXInput
+                  label="Full Description"
+                  name="description"
+                  placeholder="Technical breakdown of tire performance..."
+                />
+              </div>
+              <FXInput
+                label="Condition Status"
+                name="conditionInfo"
+                placeholder="Brand New / Retreaded"
+              />
+            </div>
+          </FormSection>
+
+          {/* Section 2: Vehicle Compatibility Selects */}
+          <FormSection
+            title="Fleet Compatibility"
+            icon={<Briefcase size={20} />}
+            color="blue">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <MakeSelectForTyre register={register} />
+              <YearSelectForTyre register={register} />
+              <ModelSelectForTire register={register} />
+              <TrimSelectForTyre register={register} />
+              <CategorySelectForTyre register={register} />
+              <DrivingTypeSelectForTyre register={register} />
+              <TyreSizeSelectForTire register={register} />
+              <BrandSelectForTire register={register} />
+              <VehicleSelectForTyre register={register} />
+              <WidthSelectForTyre register={register} />
+              <RatioSelectForTyre register={register} />
+              <DiameterSelectForTyre register={register} />
+            </div>
+          </FormSection>
+
+          {/* Section 3: Technical Specs */}
+          <FormSection
+            title="Engineering Specs"
+            icon={<Ruler size={20} />}
+            color="emerald">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <FXInput
+                label="Tread Pattern"
+                name="treadPattern"
+                required
+              />
+              <FXInput
+                label="Tire Type"
+                name="tireType"
+                required
+              />
+              <FXInput
+                label="Construction"
+                name="constructionType"
+                required
+              />
+              <FXInput
+                label="Load Range"
+                name="loadRange"
+                required
+              />
+              <FXInput
+                label="Section Width (mm)"
+                name="sectionWidth"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Overall Diameter"
+                name="overallDiameter"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Rim Width Range"
+                name="rimWidthRange"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Tread Depth"
+                name="treadDepth"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Load Index"
+                name="loadIndex"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Max PSI"
+                name="maxPSI"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Load Capacity"
+                name="loadCapacity"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Warranty Policy"
+                name="warranty"
+                required
+              />
+            </div>
+          </FormSection>
+
+          {/* Section 4: Market Ranges */}
+          <FormSection
+            title="Technical Thresholds (Ranges)"
+            icon={<BarChart4 size={20} />}
+            color="indigo">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+              {[
+                "grossWeightRange",
+                "gtinRange",
+                "loadIndexRange",
+                "mileageWarrantyRange",
+                "maxAirPressureRange",
+                "speedRatingRange",
+                "sidewallDescriptionRange",
+                "temperatureGradeRange",
+                "sectionWidthRange",
+                "wheelRimDiameterRange",
+                "tractionGradeRange",
+                "treadDepthRange",
+                "treadWidthRange",
+                "overallWidthRange",
+                "treadwearGradeRange",
+                "aspectRatioRange",
+              ].map((field) => (
+                <FXInput
+                  key={field}
+                  label={field
+                    .replace(/([A-Z])/g, " $1")
+                    .replace(/^./, (str) => str.toUpperCase())}
+                  name={field}
+                />
+              ))}
+            </div>
+          </FormSection>
+
+          {/* Section 5: Services & Addons */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <FormSection
+              title="Installation"
+              icon={<Zap size={20} />}
+              color="orange">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FXInput
+                  label="Service Name"
+                  name="installationService"
+                />
+                <FXInput
+                  label="Fee ($)"
+                  name="installationPrice"
+                  type="number"
+                />
+              </div>
+            </FormSection>
+
+            <FormSection
+              title="Add-on Services"
+              icon={<Plus size={20} />}
+              color="blue"
+              extra={
+                <Button
+                  size="sm"
+                  onPress={() =>
+                    setAddonServices([...addonServices, { name: "", price: 0 }])
+                  }
+                  className="bg-blue-600 text-white font-bold italic uppercase h-8 rounded-lg">
+                  + Add
+                </Button>
+              }>
+              <div className="space-y-3">
+                {addonServices.map((service, index) => (
+                  <div
+                    key={index}
+                    className="flex gap-2 items-center">
+                    <input
+                      className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm"
+                      placeholder="Service Name"
+                      value={service.name}
+                      onChange={(e) =>
+                        setAddonServices(
+                          addonServices.map((s, i) =>
+                            i === index ? { ...s, name: e.target.value } : s
+                          )
+                        )
+                      }
+                    />
+                    <input
+                      className="w-24 px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm"
+                      type="number"
+                      placeholder="$"
+                      value={service.price}
+                      onChange={(e) =>
+                        setAddonServices(
+                          addonServices.map((s, i) =>
+                            i === index
+                              ? { ...s, price: Number(e.target.value) }
+                              : s
+                          )
+                        )
+                      }
+                    />
+                    <Button
+                      isIconOnly
+                      variant="flat"
+                      color="danger"
+                      size="sm"
+                      onPress={() =>
+                        setAddonServices(
+                          addonServices.filter((_, i) => i !== index)
+                        )
+                      }
+                      className="rounded-xl">
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </FormSection>
+          </div>
+
+          {/* Section 6: Pricing & Inventory */}
+          <FormSection
+            title="Financials & Stock"
+            icon={<DollarSign size={20} />}
+            color="emerald">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <FXInput
+                label="Base Price"
+                name="price"
+                type="number"
+                required
+              />
+              <FXInput
+                label="Discount Price"
+                name="discountPrice"
+                type="number"
+              />
+              <FXInput
+                label="2x Set Price"
+                name="twoSetDiscountPrice"
+                type="number"
+              />
+              <FXInput
+                label="4x Set Price"
+                name="fourSetDiscountPrice"
+                type="number"
+              />
+              <FXInput
+                label="Stock Units"
+                name="stockQuantity"
+                type="number"
+                required
+              />
+            </div>
+          </FormSection>
+
+          {/* Section 7: Media Gallery */}
+          <FormSection
+            title="Media Assets"
+            icon={<ImageIcon size={20} />}
+            color="rose">
+            <div className="space-y-6">
+              <label
+                htmlFor="images"
+                className="flex flex-col items-center justify-center h-48 w-full border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-[32px] bg-gray-50/50 dark:bg-gray-900/30 hover:bg-orange-600/5 hover:border-orange-500/50 transition-all cursor-pointer group">
+                <div className="bg-orange-600/10 p-4 rounded-2xl text-orange-600 group-hover:scale-110 transition-transform">
+                  <UploadCloud size={32} />
+                </div>
+                <p className="mt-3 text-sm font-black uppercase italic tracking-widest text-gray-500">
+                  Deploy Unit Visuals
+                </p>
+                <input
+                  multiple
+                  id="images"
+                  type="file"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-4">
+                <AnimatePresence>
+                  {imagePreviews.map((url, i) => (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      key={i}
+                      className="relative group">
+                      <img
+                        src={url}
+                        className="w-32 h-32 object-cover rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg"
+                        alt="preview"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreviews(
+                            imagePreviews.filter((_, idx) => idx !== i)
+                          );
+                          setImageFiles(
+                            imageFiles.filter((_, idx) => idx !== i)
+                          );
+                        }}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white p-1 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                        <X size={14} />
+                      </button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </div>
+          </FormSection>
+
+          {/* Final Launch Button */}
+          <div className="sticky bottom-10 z-50">
+            <Button
+              type="submit"
+              disabled={createTirePending}
+              className="w-full h-20 bg-orange-600 hover:bg-orange-700 text-white font-black uppercase italic tracking-[0.2em] rounded-[32px] shadow-2xl shadow-orange-600/40 transition-all active:scale-95">
+              {createTirePending
+                ? "Synchronizing Engine..."
+                : "Deploy to Inventory"}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </div>
   );
 }
 
-// IMPORTANT: All select components need to pass ObjectId values, not the actual numeric/text values
-// Update all select components to use _id as value
-
-const MakeSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: makes, isLoading, isError } = useGetMakes({}) as any;
-
+// 🧱 Reusable Form Section Wrapper
+const FormSection = ({ title, icon, color, children, extra }: any) => {
+  const colorMap: any = {
+    orange: "text-orange-600 bg-orange-600/10",
+    blue: "text-blue-600 bg-blue-600/10",
+    emerald: "text-emerald-600 bg-emerald-600/10",
+    rose: "text-rose-600 bg-rose-600/10",
+    indigo: "text-indigo-600 bg-indigo-600/10",
+  };
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("make", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Make</option>
-        {isLoading && <option value="">Loading Makes...</option>}
-        {isError && <option value="">Failed to load Makes</option>}
-        {makes?.data?.length === 0 && <option value="">No Makes found</option>}
-        {makes?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.make}
-          </option>
-        ))}
-      </select>
+    <div className="bg-white dark:bg-[#0f1115] rounded-[32px] border border-gray-100 dark:border-gray-800 p-6 md:p-10 shadow-xl relative overflow-hidden transition-all hover:shadow-2xl">
+      <div className="flex items-center justify-between mb-8 border-b border-gray-50 dark:border-gray-800 pb-4">
+        <div className="flex items-center gap-3">
+          <div className={`p-2.5 rounded-xl ${colorMap[color]}`}>{icon}</div>
+          <h2 className="text-xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white">
+            {title}
+          </h2>
+        </div>
+        {extra}
+      </div>
+      {children}
     </div>
   );
 };
 
-const CategorySelectForTyre = ({ defaultValue, register }: any) => {
-  const {
-    data: category,
-    isLoading,
-    isError,
-  } = useGetCategories(undefined) as any;
-  return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("category", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Category</option>
-        {isLoading && <option value="">Loading Categories...</option>}
-        {isError && <option value="">Failed to load Categories</option>}
-        {category?.data?.length === 0 && (
-          <option value="">No Categories found</option>
-        )}
-        {category?.data?.map((m: any, index: number) => (
+// ---------------------------------------------------------------------------
+// 🧱 Reusable Select Component Refactoring (Clean Look)
+// ---------------------------------------------------------------------------
+
+const BaseSelect = ({
+  label,
+  name,
+  register,
+  options,
+  isLoading,
+  displayField,
+}: any) => (
+  <div className="space-y-1.5">
+    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 italic">
+      {label}
+    </p>
+    <select
+      {...register(name, { required: true })}
+      className="w-full h-14 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl px-4 text-sm font-bold focus:ring-2 focus:ring-orange-500 outline-none transition-all appearance-none">
+      <option value="">{`Select ${label}`}</option>
+      {isLoading ? (
+        <option>Loading...</option>
+      ) : (
+        options?.map((opt: any) => (
           <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.name}
+            key={opt._id}
+            value={opt._id}>
+            {opt[displayField]}
           </option>
-        ))}
-      </select>
-    </div>
+        ))
+      )}
+    </select>
+  </div>
+);
+
+// Specific Select Wrappers
+const MakeSelectForTyre = ({ register }: any) => {
+  const { data: makes, isLoading } = useGetMakes({}) as any;
+  return (
+    <BaseSelect
+      label="Make"
+      name="make"
+      register={register}
+      options={makes?.data}
+      isLoading={isLoading}
+      displayField="make"
+    />
   );
 };
 
-const DrivingTypeSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: drivingType, isLoading, isError } = useGetDrivingTypes() as any;
+const YearSelectForTyre = ({ register }: any) => {
+  const { data: years, isLoading } = useGetYears({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("drivingType", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select driving types</option>
-        {isLoading && <option value="">Loading driving types...</option>}
-        {isError && <option value="">Failed to load driving types</option>}
-        {drivingType?.data?.length === 0 && (
-          <option value="">No driving types found</option>
-        )}
-        {drivingType?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.title}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Year"
+      name="year"
+      register={register}
+      options={years?.data}
+      isLoading={isLoading}
+      displayField="year"
+    />
   );
 };
 
-const YearSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: year, isLoading, isError } = useGetYears({}) as any;
-
+const ModelSelectForTire = ({ register }: any) => {
+  const { data: model, isLoading } = useGetModels({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("year", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Year</option>
-        {isLoading && <option value="">Loading Years...</option>}
-        {isError && <option value="">Failed to load Years</option>}
-        {year?.data?.length === 0 && <option value="">No Years found</option>}
-        {year?.data?.map((y: any, index: number) => (
-          <option
-            key={index}
-            value={y?._id}>  {/* Send ObjectId */}
-            {y?.year}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Model"
+      name="model"
+      register={register}
+      options={model?.data}
+      isLoading={isLoading}
+      displayField="model"
+    />
   );
 };
 
-const BrandSelectForTire = ({ defaultValue, register }: any) => {
-  const { data: brand, isLoading, isError } = useGetBrands({}) as any;
-
+const TrimSelectForTyre = ({ register }: any) => {
+  const { data: trim, isLoading } = useGetTrims({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("brand", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Brand</option>
-        {isLoading && <option value="">Loading Brands...</option>}
-        {isError && <option value="">Failed to load Brands</option>}
-        {brand?.data?.length === 0 && <option value="">No Brands found</option>}
-        {brand?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.name}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Trim"
+      name="trim"
+      register={register}
+      options={trim?.data}
+      isLoading={isLoading}
+      displayField="trim"
+    />
   );
 };
 
-const ModelSelectForTire = ({ defaultValue, register }: any) => {
-  const { data: model, isLoading, isError } = useGetModels({}) as any;
-
+const CategorySelectForTyre = ({ register }: any) => {
+  const { data: category, isLoading } = useGetCategories(undefined) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("model", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Model</option>
-        {isLoading && <option value="">Loading Models...</option>}
-        {isError && <option value="">Failed to load Models</option>}
-        {model?.data?.length === 0 && <option value="">No Models found</option>}
-        {model?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.model}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Category"
+      name="category"
+      register={register}
+      options={category?.data}
+      isLoading={isLoading}
+      displayField="name"
+    />
   );
 };
 
-const TyreSizeSelectForTire = ({ defaultValue, register }: any) => {
-  const { data: tireSize, isLoading, isError } = useGetTyreSizes({}) as any;
-
+const DrivingTypeSelectForTyre = ({ register }: any) => {
+  const { data: drivingType, isLoading } = useGetDrivingTypes() as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("tyreSize", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Tyre Size</option>
-        {isLoading && <option value="">Loading Tyre Sizes...</option>}
-        {isError && <option value="">Failed to load Tyre Sizes</option>}
-        {tireSize?.data?.length === 0 && (
-          <option value="">No Tyre Sizes found</option>
-        )}
-        {tireSize?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.tireSize}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Driving Type"
+      name="drivingType"
+      register={register}
+      options={drivingType?.data}
+      isLoading={isLoading}
+      displayField="title"
+    />
   );
 };
 
-const TrimSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: trim, isLoading, isError } = useGetTrims({}) as any;
-
+const TyreSizeSelectForTire = ({ register }: any) => {
+  const { data: tireSize, isLoading } = useGetTyreSizes({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("trim", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Trim</option>
-        {isLoading && <option value="">Loading Trims...</option>}
-        {isError && <option value="">Failed to load Trims</option>}
-        {trim?.data?.length === 0 && <option value="">No Trims found</option>}
-        {trim?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.trim}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Tyre Size"
+      name="tyreSize"
+      register={register}
+      options={tireSize?.data}
+      isLoading={isLoading}
+      displayField="tireSize"
+    />
   );
 };
 
-const VehicleSelectForTyre = ({ defaultValue, register }: any) => {
-  const {
-    data: vehicleType,
-    isLoading,
-    isError,
-  } = useGetVehicleTypes({}) as any;
-
+const BrandSelectForTire = ({ register }: any) => {
+  const { data: brand, isLoading } = useGetBrands({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("vehicleType", { required: true })} 
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Vehicle Type</option>
-        {isLoading && <option value="">Loading Types...</option>}
-        {isError && <option value="">Failed to load Types</option>}
-        {vehicleType?.data?.length === 0 && (
-          <option value="">No Types found</option>
-        )}
-        {vehicleType?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.vehicleType}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Brand"
+      name="brand"
+      register={register}
+      options={brand?.data}
+      isLoading={isLoading}
+      displayField="name"
+    />
   );
 };
 
-const WidthSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: width, isLoading, isError } = useGetTireWidths({}) as any;
-
+const VehicleSelectForTyre = ({ register }: any) => {
+  const { data: vehicleType, isLoading } = useGetVehicleTypes({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("width", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Width</option>
-        {isLoading && <option value="">Loading Widths...</option>}
-        {isError && <option value="">Failed to load Widths</option>}
-        {width?.data?.length === 0 && <option value="">No Widths found</option>}
-        {width?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.width}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Vehicle Type"
+      name="vehicleType"
+      register={register}
+      options={vehicleType?.data}
+      isLoading={isLoading}
+      displayField="vehicleType"
+    />
   );
 };
 
-const RatioSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: ratio, isLoading, isError } = useGetTireRatios({}) as any;
-
+const WidthSelectForTyre = ({ register }: any) => {
+  const { data: width, isLoading } = useGetTireWidths({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("ratio", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Aspect Ratio</option>
-        {isLoading && <option value="">Loading Ratios...</option>}
-        {isError && <option value="">Failed to load Ratios</option>}
-        {ratio?.data?.length === 0 && <option value="">No Ratios found</option>}
-        {ratio?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.ratio}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Width"
+      name="width"
+      register={register}
+      options={width?.data}
+      isLoading={isLoading}
+      displayField="width"
+    />
   );
 };
 
-const DiameterSelectForTyre = ({ defaultValue, register }: any) => {
-  const { data: diameter, isLoading, isError } = useGetTireDiameters({}) as any;
-
+const RatioSelectForTyre = ({ register }: any) => {
+  const { data: ratio, isLoading } = useGetTireRatios({}) as any;
   return (
-    <div className="flex-1 min-w-[150px]">
-      <select
-        {...register("diameter", { required: true })}
-        defaultValue={defaultValue ? defaultValue?._id : ""}
-        className="w-full border-2 border-[#71717ab3] bg-default-50 rounded-lg px-2 py-3.5">
-        <option value="">Select Rim Diameter</option>
-        {isLoading && <option value="">Loading Diameters...</option>}
-        {isError && <option value="">Failed to load Diameters</option>}
-        {diameter?.data?.length === 0 && (
-          <option value="">No Diameters found</option>
-        )}
-        {diameter?.data?.map((m: any, index: number) => (
-          <option
-            key={index}
-            value={m?._id}>  {/* Send ObjectId */}
-            {m?.diameter}
-          </option>
-        ))}
-      </select>
-    </div>
+    <BaseSelect
+      label="Ratio"
+      name="ratio"
+      register={register}
+      options={ratio?.data}
+      isLoading={isLoading}
+      displayField="ratio"
+    />
+  );
+};
+
+const DiameterSelectForTyre = ({ register }: any) => {
+  const { data: diameter, isLoading } = useGetTireDiameters({}) as any;
+  return (
+    <BaseSelect
+      label="Diameter"
+      name="diameter"
+      register={register}
+      options={diameter?.data}
+      isLoading={isLoading}
+      displayField="diameter"
+    />
   );
 };

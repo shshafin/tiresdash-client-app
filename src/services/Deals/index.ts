@@ -10,7 +10,7 @@ export const getDiscountedTiresByBrand = async (brandId: string) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to fetch discounted tires.");
   }
 };
@@ -23,7 +23,7 @@ export const getDiscountedWheelsByBrand = async (brandId: string) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to fetch discounted wheels.");
   }
 };
@@ -36,7 +36,7 @@ export const getDiscountedProductsByBrand = async (brandId: string) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to fetch discounted products.");
   }
 };
@@ -53,7 +53,7 @@ export const applyDealToTire = async (tireId: string, dealData: any) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to apply deal to tire.");
   }
 };
@@ -70,7 +70,7 @@ export const applyDealToWheel = async (wheelId: string, dealData: any) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to apply deal to wheel.");
   }
 };
@@ -87,7 +87,7 @@ export const applyDealToProduct = async (productId: string, dealData: any) => {
     );
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to apply deal to product.");
   }
 };
@@ -101,7 +101,7 @@ export const createDeal = async (dealData: any) => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create deal.");
   }
 };
@@ -112,7 +112,7 @@ export const getAllDeals = async () => {
     const { data } = await axiosInstance.get(`/deals`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to fetch deals.");
   }
 };
@@ -123,7 +123,7 @@ export const getSingleDeal = async (id: string) => {
     const { data } = await axiosInstance.get(`/deals/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to fetch single deal.");
   }
 };
@@ -136,7 +136,7 @@ export const updateDeal = async (id: string, dealData: any) => {
     });
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to update deal.");
   }
 };
@@ -147,7 +147,7 @@ export const deleteDeal = async (id: string) => {
     const { data } = await axiosInstance.delete(`/deals/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to delete deal.");
   }
 };

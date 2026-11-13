@@ -16,7 +16,7 @@ export const createAppointment = async (appointmentData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to create appointment");
   }
 };
@@ -33,7 +33,7 @@ export const updateAppointment = async (
     );
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to update appointment");
   }
 };
@@ -43,7 +43,7 @@ export const deleteAppointment = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/appointments/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to delete appointment");
   }
 };
@@ -85,7 +85,7 @@ export const verifyStripePayment = async (
 
     return data;
   } catch (error: any) {
-    console.error(error);
+
     throw new Error(error.response?.data?.message || "Failed to verify Stripe payment");
   }
 };
@@ -107,7 +107,7 @@ export const verifyPaypalPayment = async (
 
     return data;
   } catch (error: any) {
-    console.error(error);
+  
     throw new Error(error.response?.data?.message || "Failed to verify PayPal payment");
   }
 };

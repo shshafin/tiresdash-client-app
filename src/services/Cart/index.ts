@@ -8,13 +8,13 @@ export const getCartByUserId = async (id: string): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to get cart items!");
   }
 };
 
 export const addItemToCart = async (id: string, item: any): Promise<any> => {
-  console.log({ id, item });
+
   try {
     const { data } = await axiosInstance.post(
       `/cart/${id}/items`,
@@ -28,7 +28,7 @@ export const addItemToCart = async (id: string, item: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to add item to the cart!");
   }
 };
@@ -49,7 +49,7 @@ export const removeItemFromCart = async (
     );
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to remove item from the cart!");
   }
 };
@@ -71,7 +71,7 @@ export const updateCartItem = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to update item quantity");
   }
 };
@@ -98,7 +98,7 @@ export const updateCartItemServices = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to update cart services");
   }
 };
@@ -108,7 +108,7 @@ export const clearCart = async (userId: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/cart/${userId}/clear`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to clear cart");
   }
 };

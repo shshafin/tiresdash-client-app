@@ -16,7 +16,7 @@ export const createCategory = async (categoryData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to create category");
   }
 };
@@ -38,7 +38,7 @@ export const updateCategory = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to update category");
   }
 };
@@ -48,7 +48,7 @@ export const deleteCategory = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/categories/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to delete category");
   }
 };

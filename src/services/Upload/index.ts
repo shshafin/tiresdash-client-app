@@ -12,7 +12,7 @@ export const uploadImages = async (imageData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to upload images");
   }
 };

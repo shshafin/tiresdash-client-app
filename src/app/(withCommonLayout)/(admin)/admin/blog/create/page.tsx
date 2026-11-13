@@ -56,8 +56,6 @@ export default function CreateBlogPage() {
     // Always append the file since we validate it exists above
     formData.append("file", imageFiles[0]);
 
-    console.log(imageFiles);
-
     handleCreateBlog(formData);
   };
 

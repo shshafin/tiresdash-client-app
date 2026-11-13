@@ -12,7 +12,7 @@ export const createWheel = async (WheelData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create Wheel");
   }
 };
@@ -27,7 +27,7 @@ export const importCSVWheels = async (wheelData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to import csv wheels");
   }
 };
@@ -42,7 +42,7 @@ export const updateWheel = async (id: string, WheelData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update Wheel");
   }
 };
@@ -52,7 +52,7 @@ export const deleteWheel = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/wheel/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to delete Wheel");
   }
 };
@@ -74,7 +74,7 @@ export const getSingleWheel = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.get(`/wheel/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to get Wheel");
   }
 };

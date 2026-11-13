@@ -20,7 +20,7 @@ const WishlistPage = () => {
   const { data, isLoading, isError } = useGetMyWishlist();
 
   const { items: wishlistItems = [], totalItems = 0 } = data?.data || {};
-  console.log({ data }, "wishlist");
+
   const hasNoWishlist =
     !data?.data || !wishlistItems || wishlistItems.length === 0;
 

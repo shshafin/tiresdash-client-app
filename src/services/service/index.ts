@@ -11,7 +11,7 @@ export const createService = async (serviceData: any): Promise<any> => {
     });
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to create service");
   }
 };
@@ -28,7 +28,7 @@ export const updateService = async (
     });
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update service");
   }
 };
@@ -38,7 +38,7 @@ export const deleteService = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/services/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to delete service");
   }
 };

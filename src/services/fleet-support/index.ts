@@ -11,7 +11,7 @@ export const getAllSupportRequests = async () => {
     });
     return data;
   } catch (error) {
-    console.log(error);
+ 
     throw new Error("Error fetching support requests");
   }
 };
@@ -25,7 +25,7 @@ export const assignFleetRef = async (formdata: any, id: string) => {
     });
     return data;
   } catch (error) {
-    console.log(error);
+ 
     throw new Error("Error assigning fleet reference");
   }
 };

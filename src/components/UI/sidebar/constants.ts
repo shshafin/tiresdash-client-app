@@ -21,213 +21,196 @@ import {
   User,
   UserIcon,
   LifeBuoy,
-  ServerCog 
-} from "lucide-react"; // Import necessary icons
+  ServerCog,
+  ImageIcon,
+  MessageSquare,
+  FileText,
+  LayoutGrid,
+  Calendar,
+  Building2,
+  History,
+  CalendarCheck,
+  ClipboardList,
+  FileStack,
+  CreditCard,
+  ShieldCheck,
+} from "lucide-react";
 import React from "react";
 
-interface IUserLinks {
+interface ILinkItem {
+  href: string;
   label: string;
-  links: {
-    href: string;
-    label: string;
-    icon: React.ReactNode;
-  }[];
+  icon: React.ReactNode;
 }
 
-interface IAdminLinks {
+interface ISidebarGroup {
   label: string;
-  links: {
-    href: string;
-    label: string;
-    icon: React.ReactNode;
-  }[];
+  links: ILinkItem[];
 }
 
-export const userLinks: IUserLinks[] = [
+export const userLinks: ISidebarGroup[] = [
   {
-    label: "Profile",
+    label: "Overview", // জেনারেল ইনফরমেশনের জন্য
     links: [
       {
         href: "/profile",
-        label: "Profile",
+        label: "My Dashboard", // যেহেতু এটা প্রোফাইল পেজ কিন্তু কাজ করে ড্যাশবোর্ড হিসেবে
         icon: React.createElement(UserIcon, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Settings",
-    links: [
-      {
-        href: "/profile/settings",
-        label: "Settings",
-        icon: React.createElement(SettingsIcon, { className: "w-5 h-5" }),
-      },
-    ],
-  },
-  {
-    label: "Orders",
+    label: "My Activity", // ইউজারের কাজের হিস্ট্রি
     links: [
       {
         href: "/profile/order",
-        label: "Orders",
+        label: "My Orders", // "Order History" এর চেয়ে "My Orders" বেশি পার্সোনাল এবং ইউজার ফ্রেন্ডলি
         icon: React.createElement(ShoppingBag, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Change Password",
+    label: "Settings", // ইউজার সেটিংস
     links: [
       {
+        href: "/profile/settings",
+        label: "Account Details", // সেটিংস পেজে সাধারণত নাম-ঠিকানা থাকে, তাই "Account Details" অর্থবহ
+        icon: React.createElement(SettingsIcon, { className: "w-5 h-5" }),
+      },
+      {
         href: "/profile/change-password",
-        label: "Change Password",
+        label: "Password & Security", // ইউজার সহজেই বুঝবে এখান থেকে পাসওয়ার্ড পাল্টানো যায়
         icon: React.createElement(Lock, { className: "w-5 h-5" }),
       },
     ],
   },
 ];
 
-export const adminLinks: IAdminLinks[] = [
+export const adminLinks: ISidebarGroup[] = [
   {
     label: "Dashboard",
     links: [
       {
         href: "/admin",
         label: "Admin Home",
-        icon: React.createElement(HomeIcon, { className: "w-5 h-5" }), // Home icon for dashboard
+        icon: React.createElement(HomeIcon, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Profile",
+    label: "Security",
     links: [
-      // {
-      //   href: "/admin/profile",
-      //   label: "Profile",
-      //   icon: React.createElement(UserIcon, { className: "w-5 h-5" }), // User icon for profile
-      // },
-      // {
-      //   href: "/admin/profile/settings",
-      //   label: "Settings",
-      //   icon: React.createElement(SettingsIcon, { className: "w-5 h-5" }), // Settings icon
-      // },
       {
         href: "/admin/profile/change-password",
         label: "Change Password",
-        icon: React.createElement(Lock, { className: "w-5 h-5" }), // Lock icon
+        icon: React.createElement(Lock, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "User Management",
+    label: "Users",
     links: [
       {
         href: "/admin/users",
-        label: "Users",
-        icon: React.createElement(User, { className: "w-5 h-5" }), // File icon for category
+        label: "Regular Users",
+        icon: React.createElement(User, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/fleet-users",
-        label: "Fleet Users",
-        icon: React.createElement(User, { className: "w-5 h-5" }), // File icon for category
+        label: "Fleet Accounts",
+        icon: React.createElement(TruckIcon, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Service Management",
+    label: "Services",
     links: [
       {
         href: "/admin/service",
-        label: "Service",
-        icon: React.createElement(ServerCog, { className: "w-5 h-5" }), // File icon for category
+        label: "All Services",
+        icon: React.createElement(ServerCog, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Category Management",
+    label: "Categories",
     links: [
       {
         href: "/admin/category",
-        label: "Category",
-        icon: React.createElement(Grid2X2Plus, { className: "w-5 h-5" }), // File icon for category
+        label: "Product Categories",
+        icon: React.createElement(Grid2X2Plus, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/driving-type",
-        label: "Driving Type",
-        icon: React.createElement(TruckIcon, { className: "w-5 h-5" }), // Truck icon for driving type
+        label: "Driving Types",
+        icon: React.createElement(TruckIcon, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Vehicle Management",
+    label: "Vehicle Specs",
     links: [
       {
         href: "/admin/year",
-        label: "Year",
+        label: "Years",
         icon: React.createElement(CalendarCog, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/make",
-        label: "Make",
+        label: "Makes",
         icon: React.createElement(Settings2, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/model",
-        label: "Model",
+        label: "Models",
         icon: React.createElement(Blend, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/trim",
-        label: "Trim",
+        label: "Trims",
         icon: React.createElement(ScissorsLineDashed, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/tyre-size",
-        label: "Tyre Size",
+        label: "Tire Sizes",
         icon: React.createElement(LoaderPinwheel, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/brand",
-        label: "Brand",
-        icon: React.createElement(Signature, { className: "w-5 h-5" }), // File icon for vehicle
+        label: "Brands",
+        icon: React.createElement(Signature, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/vehicle-type",
-        label: "Vehicle Type",
-        icon: React.createElement(Car, { className: "w-5 h-5" }), // File icon for vehicle
+        label: "Body Types",
+        icon: React.createElement(Car, { className: "w-5 h-5" }),
       },
       {
-        // Tyre-ratio
         href: "/admin/tyre-ratio",
-        label: "Tyre Ratio",
+        label: "Tire Ratio",
         icon: React.createElement(Ratio, { className: "w-5 h-5" }),
       },
       {
-        // tyre diameter
         href: "/admin/tyre-diameter",
-        label: "Tyre Diameter",
+        label: "Tire Diameter",
         icon: React.createElement(Diameter, { className: "w-5 h-5" }),
       },
       {
-        // wheel-ratio
         href: "/admin/wheel-ratio",
         label: "Wheel Ratio",
         icon: React.createElement(ShipWheel, { className: "w-5 h-5" }),
       },
       {
-        //wheel-width
         href: "/admin/wheel-width",
         label: "Wheel Width",
         icon: React.createElement(PencilRuler, { className: "w-5 h-5" }),
       },
       {
-        //wheel-width
         href: "/admin/wheel-width-type",
-        label: "Wheel Width Type",
+        label: "Width Type",
         icon: React.createElement(LifeBuoy, { className: "w-5 h-5" }),
       },
-
       {
-        // wheel diameter
         href: "/admin/wheel-diameter",
         label: "Wheel Diameter",
         icon: React.createElement(Diameter, { className: "w-5 h-5" }),
@@ -235,47 +218,47 @@ export const adminLinks: IAdminLinks[] = [
     ],
   },
   {
-    label: "Tire Management",
+    label: "Tires",
     links: [
       {
         href: "/admin/tire/create",
         label: "Create Tire",
-        icon: React.createElement(PlusCircle, { className: "w-5 h-5" }), // PlusCircle for Create
+        icon: React.createElement(PlusCircle, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/tire",
         label: "All Tires",
-        icon: React.createElement(List, { className: "w-5 h-5" }), // List for All Tires
+        icon: React.createElement(List, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Wheel Management",
+    label: "Wheels",
     links: [
       {
         href: "/admin/wheel/create",
         label: "Create Wheel",
-        icon: React.createElement(PlusCircle, { className: "w-5 h-5" }), // PlusCircle for Create
+        icon: React.createElement(PlusCircle, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/wheel",
         label: "All Wheels",
-        icon: React.createElement(List, { className: "w-5 h-5" }), // List for All Tires
+        icon: React.createElement(List, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Product Images",
+    label: "Media",
     links: [
       {
         href: "/admin/upload/image",
         label: "Upload Images",
-        icon: React.createElement(PlusCircle, { className: "w-5 h-5" }), // PlusCircle for Create
+        icon: React.createElement(ImageIcon, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Order Management",
+    label: "Orders",
     links: [
       {
         href: "/admin/order",
@@ -285,7 +268,7 @@ export const adminLinks: IAdminLinks[] = [
     ],
   },
   {
-    label: "Deals Management",
+    label: "Deals",
     links: [
       {
         href: "/admin/deals",
@@ -300,17 +283,17 @@ export const adminLinks: IAdminLinks[] = [
     ],
   },
   {
-    label: "Appointments Management",
+    label: "Appointments",
     links: [
       {
         href: "/admin/appointment",
-        label: "All appointments",
+        label: "Schedule",
         icon: React.createElement(List, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Blogs Management",
+    label: "Blogs",
     links: [
       {
         href: "/admin/blog",
@@ -325,21 +308,21 @@ export const adminLinks: IAdminLinks[] = [
     ],
   },
   {
-    label: "Inquiries Management",
+    label: "Inquiries",
     links: [
       {
         href: "/admin/contact",
-        label: "All Inquiries",
-        icon: React.createElement(List, { className: "w-5 h-5" }),
+        label: "Messages",
+        icon: React.createElement(MessageSquare, { className: "w-5 h-5" }),
       },
     ],
   },
   {
-    label: "Fleet Appointments",
+    label: "Fleet Bookings",
     links: [
       {
         href: "/admin/fleet-appointments",
-        label: "All Fleet Appointments",
+        label: "Fleet Schedule",
         icon: React.createElement(List, { className: "w-5 h-5" }),
       },
     ],
@@ -349,7 +332,7 @@ export const adminLinks: IAdminLinks[] = [
     links: [
       {
         href: "/admin/fleet-support",
-        label: "Support Requests",
+        label: "Support Cases",
         icon: React.createElement(List, { className: "w-5 h-5" }),
       },
     ],
@@ -359,13 +342,91 @@ export const adminLinks: IAdminLinks[] = [
     links: [
       {
         href: "/admin/fleet-news",
-        label: "All Fleet News",
+        label: "News List",
         icon: React.createElement(List, { className: "w-5 h-5" }),
       },
       {
         href: "/admin/fleet-news/create",
-        label: "Create Fleet News",
+        label: "Post News",
         icon: React.createElement(PlusCircle, { className: "w-5 h-5" }),
+      },
+    ],
+  },
+];
+
+export const fleetLinks = [
+  {
+    label: "Main Dashboard",
+    links: [
+      {
+        href: "/fleet-portal",
+        label: "Fleet Overview",
+        icon: React.createElement(LayoutGrid, { className: "w-5 h-5" }),
+      },
+    ],
+  },
+  {
+    label: "Operations",
+    links: [
+      {
+        href: "/fleet-portal/my-fleet",
+        label: "Fleet Units",
+        icon: React.createElement(Car, { className: "w-5 h-5" }),
+      },
+      {
+        href: "/fleet-portal/schedule-appointment", // তোর ফোল্ডার নেম অনুযায়ী
+        label: "Schedule Service",
+        icon: React.createElement(CalendarCheck, { className: "w-5 h-5" }),
+      },
+      {
+        href: "/fleet-portal/my-appointments", // তোর অ্যাপয়েন্টমেন্ট লিস্ট পেজ
+        label: "Service Manifests",
+        icon: React.createElement(ClipboardList, { className: "w-5 h-5" }),
+      },
+    ],
+  },
+  {
+    label: "Billing & Finance",
+    links: [
+      {
+        href: "/fleet-portal/invoices",
+        label: "Invoices & Statements",
+        icon: React.createElement(FileStack, { className: "w-5 h-5" }),
+      },
+      {
+        href: "/fleet-portal/payments",
+        label: "Payment Methods",
+        icon: React.createElement(CreditCard, { className: "w-5 h-5" }),
+      },
+    ],
+  },
+  {
+    label: "Resources",
+    links: [
+      {
+        href: "/fleet-portal/support",
+        label: "Fleet Support",
+        icon: React.createElement(LifeBuoy, { className: "w-5 h-5" }),
+      },
+      {
+        href: "/fleet-portal/faq",
+        label: "Resources & FAQ",
+        icon: React.createElement(MessageSquare, { className: "w-5 h-5" }),
+      },
+    ],
+  },
+  {
+    label: "Account Settings",
+    links: [
+      {
+        href: "/fleet-portal/company",
+        label: "Business Profile",
+        icon: React.createElement(Building2, { className: "w-5 h-5" }),
+      },
+      {
+        href: "/fleet-portal/security",
+        label: "Access & Security",
+        icon: React.createElement(ShieldCheck, { className: "w-5 h-5" }),
       },
     ],
   },

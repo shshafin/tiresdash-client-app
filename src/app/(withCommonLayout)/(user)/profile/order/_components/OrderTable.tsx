@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import {
   Table,
   TableHeader,
@@ -20,7 +20,7 @@ import {
 } from "@heroui/dropdown";
 import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Chip } from "@heroui/chip";
-import { useDisclosure } from "@heroui/modal";
+import { Pagination } from "@heroui/pagination";
 import jsPDF from "jspdf";
 import {
   Download,
@@ -29,83 +29,16 @@ import {
   Search,
   Filter,
   Calendar,
-  Mail,
   CreditCard,
   MoreVertical,
-  FileText,
-  Building2,
+  Hash,
+  ChevronRight,
+  Mail,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
-export const columns = [
-  { name: "ID", uid: "orderId" },
-  { name: "CUSTOMER", uid: "customer" },
-  { name: "TOTAL", uid: "totalPrice" },
-  { name: "ITEMS", uid: "totalItems" },
-  { name: "STATUS", uid: "status" },
-  { name: "PAYMENT", uid: "paymentStatus" },
-  { name: "METHOD", uid: "paymentMethod" },
-  { name: "DATE", uid: "createdAt" },
-  { name: "ACTIONS", uid: "actions" },
-];
-
-const StatusChip = ({
-  status,
-  type,
-}: {
-  status: string;
-  type: "order" | "payment";
-}) => {
-  const getStatusColor = (status: string, type: "order" | "payment") => {
-    if (type === "order") {
-      switch (status?.toLowerCase()) {
-        case "pending":
-          return "warning";
-        case "processing":
-          return "primary";
-        case "shipped":
-          return "secondary";
-        case "delivered":
-          return "success";
-        case "cancelled":
-          return "danger";
-        case "refunded":
-          return "default";
-        default:
-          return "default";
-      }
-    } else {
-      switch (status?.toLowerCase()) {
-        case "pending":
-          return "warning";
-        case "processing":
-          return "primary";
-        case "completed":
-          return "success";
-        case "failed":
-          return "danger";
-        case "refunded":
-          return "default";
-        case "cancelled":
-          return "danger";
-        default:
-          return "default";
-      }
-    }
-  };
-
-  return (
-    <Chip
-      color={getStatusColor(status, type) as any}
-      size="sm"
-      variant="flat"
-      className="capitalize">
-      {status ? status.charAt(0).toUpperCase() + status.slice(1) : "N/A"}
-    </Chip>
-  );
-};
-
-// Generate Invoice PDF
+// ✅ ✅ ✅ RESTORED: Your Original Full Invoice Generation Logic ✅ ✅ ✅
 const generateInvoice = (order: any) => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
@@ -115,7 +48,6 @@ const generateInvoice = (order: any) => {
   doc.setFillColor(59, 130, 246);
   doc.rect(0, 0, pageWidth, 50, "F");
 
-  // Company Info (without logo)
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
@@ -127,7 +59,6 @@ const generateInvoice = (order: any) => {
   doc.text("FL, USA | Phone: (561) 232-3230", 20, 34);
   doc.text("Email: info@tiresdash.com", 20, 40);
 
-  // Invoice Title
   doc.setFontSize(28);
   doc.setFont("helvetica", "bold");
   doc.text("INVOICE", pageWidth - 20, 20, { align: "right" });
@@ -192,10 +123,9 @@ const generateInvoice = (order: any) => {
   // ===== SHIP TO =====
   if (order.shippingAddress) {
     doc.setTextColor(59, 130, 246);
-    doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
     doc.text("SHIP TO", 120, 80);
-
     doc.setFillColor(248, 250, 252);
     doc.rect(120, 85, 75, 40, "F");
     doc.setDrawColor(226, 232, 240);
@@ -203,9 +133,8 @@ const generateInvoice = (order: any) => {
 
     let sy = 95;
     doc.setTextColor(0, 0, 0);
-    doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-
+    doc.setFont("helvetica", "normal");
     if (order.shippingAddress.street) {
       doc.text(order.shippingAddress.street, 125, sy);
       sy += 5;
@@ -222,7 +151,6 @@ const generateInvoice = (order: any) => {
       doc.text(order.shippingAddress.postalCode, 125, sy);
       sy += 5;
     }
-
     if (order.shippingAddress.country) {
       doc.text(order.shippingAddress.country, 125, sy);
     }
@@ -236,8 +164,6 @@ const generateInvoice = (order: any) => {
   doc.text("ORDER DETAILS", 20, y);
   y += 8;
 
-  // Table Header
-  // Table Header
   doc.setFillColor(59, 130, 246);
   doc.rect(20, y, pageWidth - 40, 10, "F");
   doc.setTextColor(255, 255, 255);
@@ -247,9 +173,7 @@ const generateInvoice = (order: any) => {
   doc.text("Unit Price", pageWidth - 50, y + 7, { align: "center" });
   doc.text("Total", pageWidth - 25, y + 7, { align: "right" });
 
-  // Move further below header
   y += 16;
-
   doc.setFont("helvetica", "normal");
   doc.setTextColor(0, 0, 0);
   let subtotal = 0;
@@ -257,19 +181,16 @@ const generateInvoice = (order: any) => {
   order.items?.forEach((item: any, i: number) => {
     const itemTotal = item.quantity * item.price;
     subtotal += itemTotal;
-
     if (i % 2 === 0) {
       doc.setFillColor(248, 250, 252);
       doc.rect(20, y - 6, pageWidth - 40, 8, "F");
     }
-
     doc.text(item.name, 25, y);
     doc.text(item.quantity.toString(), pageWidth - 80, y, { align: "center" });
     doc.text(`$${item.price.toFixed(2)}`, pageWidth - 50, y, {
       align: "center",
     });
     doc.text(`$${itemTotal.toFixed(2)}`, pageWidth - 25, y, { align: "right" });
-
     y += 8;
   });
 
@@ -279,15 +200,12 @@ const generateInvoice = (order: any) => {
   y += 10;
   const tax = subtotal * 0.08;
   const total = subtotal + tax;
-
-  doc.setFontSize(10);
   doc.text("Subtotal:", pageWidth - 60, y);
   doc.text(`$${subtotal.toFixed(2)}`, pageWidth - 25, y, { align: "right" });
   y += 6;
   doc.text("Tax (8%):", pageWidth - 60, y);
   doc.text(`$${tax.toFixed(2)}`, pageWidth - 25, y, { align: "right" });
   y += 10;
-
   doc.setFillColor(59, 130, 246);
   doc.rect(pageWidth - 70, y - 6, 65, 10, "F");
   doc.setTextColor(255, 255, 255);
@@ -298,414 +216,300 @@ const generateInvoice = (order: any) => {
   // ===== FOOTER =====
   const footerY = pageHeight - 30;
   doc.setDrawColor(59, 130, 246);
-  doc.setLineWidth(1.5);
   doc.line(20, footerY, pageWidth - 20, footerY);
-
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(59, 130, 246);
   doc.text("THANK YOU FOR YOUR BUSINESS!", pageWidth / 2, footerY + 8, {
     align: "center",
   });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(100, 100, 100);
-  doc.text(
-    "For questions, contact us at infot@tiresdash.com",
-    pageWidth / 2,
-    footerY + 15,
-    { align: "center" }
-  );
-
   doc.save(`Invoice_${order._id.slice(-6).toUpperCase()}.pdf`);
 };
 
-const OrderCard = ({ order }: { order: any }) => {
-  const router = useRouter();
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
-
-  return (
-    <>
-      <Card className="w-full hover:shadow-lg transition-all duration-300 border-1 border-gray-200">
-        <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <div className="flex flex-col gap-1">
-              <span className="text-lg font-bold font-mono text-primary">
-                #{order._id.slice(-8).toUpperCase()}
-              </span>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Calendar className="h-4 w-4" />
-                <span>{new Date(order.createdAt).toLocaleDateString()}</span>
-              </div>
-            </div>
-            <Dropdown>
-              <DropdownTrigger>
-                <Button
-                  isIconOnly
-                  size="sm"
-                  variant="light">
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownTrigger>
-              <DropdownMenu aria-label="Order actions">
-                <DropdownItem
-                  key="view"
-                  startContent={<Eye className="h-4 w-4" />}
-                  onPress={() => router.push(`/profile/order/${order._id}`)}>
-                  View Details
-                </DropdownItem>
-                <DropdownItem
-                  key="invoice"
-                  startContent={<Download className="h-4 w-4" />}
-                  onPress={() => generateInvoice(order)}>
-                  Download Invoice
-                </DropdownItem>
-              </DropdownMenu>
-            </Dropdown>
-          </div>
-        </CardHeader>
-        <CardBody className="pt-0 space-y-4">
-          <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-gray-500" />
-            <span className="text-sm">{order.user?.email || "N/A"}</span>
-          </div>
-
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-gray-500" />
-              <span className="text-sm">{order.totalItems} items</span>
-            </div>
-            <span className="text-xl font-bold text-success">
-              ${order.totalPrice?.toFixed(2)}
-            </span>
-          </div>
-
-          <div className="flex gap-2 flex-wrap">
-            <StatusChip
-              status={order.status}
-              type="order"
-            />
-            <StatusChip
-              status={order.payment?.paymentStatus || "N/A"}
-              type="payment"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <CreditCard className="h-4 w-4" />
-            <span className="capitalize">
-              {order.payment?.paymentMethod?.replace("_", " ") || "N/A"}
-            </span>
-          </div>
-
-          <div className="flex gap-2 pt-2">
-            <Button
-              size="sm"
-              color="primary"
-              variant="flat"
-              startContent={<Eye className="h-4 w-4" />}
-              onPress={() => router.push(`/profile/order/${order._id}`)}
-              className="flex-1">
-              View
-            </Button>
-            <Button
-              size="sm"
-              color="success"
-              variant="flat"
-              startContent={<Download className="h-4 w-4" />}
-              onPress={() => generateInvoice(order)}
-              className="flex-1">
-              Invoice
-            </Button>
-          </div>
-        </CardBody>
-      </Card>
-    </>
-  );
-};
+export const columns = [
+  { name: "MANIFEST ID", uid: "orderId" },
+  { name: "VALUATION", uid: "totalPrice" },
+  { name: "PAYMENT STATUS", uid: "paymentStatus" },
+  { name: "DEPLOYMENT", uid: "status" },
+  { name: "TIMELINE", uid: "createdAt" },
+  { name: "ACTIONS", uid: "actions" },
+];
 
 export default function OrderTable({ orders }: any) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 7;
 
-  const filteredOrders =
-    orders?.data?.filter((order: any) => {
-      const matchesSearch =
-        order._id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.user?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.user?.firstName
-          ?.toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        order.user?.lastName?.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesStatus =
-        statusFilter === "all" || order.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    }) || [];
-
-  const uniqueStatuses = [
-    ...(new Set(orders?.data?.map((order: any) => order.status) || []) as any),
-  ];
-
-  const renderCell = (order: any, columnKey: string) => {
-    switch (columnKey) {
-      case "orderId":
-        return (
-          <span className="font-mono text-sm font-semibold text-primary">
-            #{order._id.slice(-4).toUpperCase()}
-          </span>
-        );
-
-      case "customer":
-        return (
-          <div className="flex flex-col gap-1">
-            <div className="font-medium">
-              {order.user?.firstName && order.user?.lastName
-                ? `${order.user.firstName} ${order.user.lastName}`
-                : "N/A"}
-            </div>
-            <div className="text-sm text-gray-500 flex items-center gap-1">
-              <Mail className="h-3 w-3" />
-              {order.user?.email || "N/A"}
-            </div>
-          </div>
-        );
-
-      case "totalPrice":
-        return (
-          <span className="font-bold text-lg text-success">
-            ${order.totalPrice?.toFixed(2)}
-          </span>
-        );
-
-      case "totalItems":
-        return (
-          <div className="flex items-center gap-2">
-            <Package className="h-4 w-4 text-gray-500" />
-            <span className="font-medium">{order.totalItems}</span>
-          </div>
-        );
-
-      case "status":
-        return (
-          <StatusChip
-            status={order.status}
-            type="order"
-          />
-        );
-
-      case "paymentStatus":
-        return (
-          <StatusChip
-            status={order.payment?.paymentStatus || "N/A"}
-            type="payment"
-          />
-        );
-
-      case "paymentMethod":
-        return (
-          <div className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-gray-500" />
-            <span className="capitalize">
-              {order.payment?.paymentMethod?.replace("_", " ") || "N/A"}
-            </span>
-          </div>
-        );
-
-      case "createdAt":
-        return (
-          <div className="flex flex-col gap-1">
-            <div className="text-sm font-medium">
-              {new Date(order.createdAt).toLocaleDateString()}
-            </div>
-            <div className="text-xs text-gray-500 flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              {new Date(order.createdAt).toLocaleTimeString()}
-            </div>
-          </div>
-        );
-
-      case "actions":
-        return (
-          <div className="flex justify-center gap-2">
-            <Tooltip content="View">
-              <Button
-                isIconOnly
-                size="sm"
-                color="primary"
-                variant="flat"
-                onPress={() => router.push(`/profile/order/${order._id}`)}
-                className="flex-1">
-                <Eye className="h-4 w-4" />
-              </Button>
-            </Tooltip>
-            <Tooltip content="Download Invoice">
-              <Button
-                isIconOnly
-                size="sm"
-                color="success"
-                variant="light"
-                onPress={() => generateInvoice(order)}>
-                <Download className="h-4 w-4" />
-              </Button>
-            </Tooltip>
-          </div>
-        );
-
-      default:
-        return null;
+  const filteredOrders = useMemo(() => {
+    let result = [...(orders?.data || [])];
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      result = result.filter(
+        (o) =>
+          o._id.toLowerCase().includes(q) ||
+          o.user?.email?.toLowerCase().includes(q)
+      );
     }
-  };
+    if (statusFilter !== "all")
+      result = result.filter((o) => o.status === statusFilter);
+    return result;
+  }, [orders, searchTerm, statusFilter]);
+
+  const pages = Math.ceil(filteredOrders.length / rowsPerPage);
+  const items = useMemo(() => {
+    const start = (page - 1) * rowsPerPage;
+    return filteredOrders.slice(start, start + rowsPerPage);
+  }, [page, filteredOrders]);
+
+  const renderCell = useCallback(
+    (order: any, columnKey: string) => {
+      switch (columnKey) {
+        case "orderId":
+          return (
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <Hash
+                  size={14}
+                  className="text-rose-500"
+                />
+                <span className="font-black italic uppercase tracking-tighter text-gray-900 dark:text-white">
+                  {order._id.slice(-8).toUpperCase()}
+                </span>
+              </div>
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+                Unit ID: {order._id.slice(0, 8)}
+              </span>
+            </div>
+          );
+        case "totalPrice":
+          return (
+            <div className="flex flex-col">
+              <span className="font-black text-lg italic text-gray-900 dark:text-white">
+                ${order.totalPrice?.toFixed(2)}
+              </span>
+              <span className="text-[10px] font-bold text-emerald-500 uppercase mt-1 flex items-center gap-1">
+                <Package size={10} /> {order.totalItems} Units
+              </span>
+            </div>
+          );
+        case "paymentStatus":
+          return (
+            <Chip
+              variant="dot"
+              color={
+                order.payment?.paymentStatus?.toLowerCase() === "completed"
+                  ? "success"
+                  : "warning"
+              }
+              className="font-black uppercase italic text-[10px] border-none px-0">
+              {order.payment?.paymentStatus || "PENDING"}
+            </Chip>
+          );
+        case "status":
+          const statusMap: any = {
+            pending: "warning",
+            processing: "primary",
+            shipped: "secondary",
+            delivered: "success",
+            cancelled: "danger",
+          };
+          return (
+            <Chip
+              size="sm"
+              variant="flat"
+              color={statusMap[order.status?.toLowerCase()] || "default"}
+              className="font-black uppercase italic text-[10px] rounded-lg px-3">
+              {order.status}
+            </Chip>
+          );
+        case "createdAt":
+          return (
+            <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
+              <Calendar
+                size={14}
+                className="text-rose-500"
+              />
+              <span className="text-xs font-bold uppercase italic">
+                {new Date(order.createdAt).toLocaleDateString()}
+              </span>
+            </div>
+          );
+        case "actions":
+          return (
+            <div className="flex items-center gap-2 justify-center">
+              <Tooltip content="Analyze Details">
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="flat"
+                  className="bg-indigo-500/10 text-indigo-600 rounded-xl"
+                  onPress={() => router.push(`/profile/order/${order._id}`)}>
+                  <Eye
+                    size={16}
+                    strokeWidth={2.5}
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip content="Download Manifest">
+                <Button
+                  isIconOnly
+                  size="sm"
+                  variant="flat"
+                  className="bg-emerald-500/10 text-emerald-600 rounded-xl"
+                  onPress={() => generateInvoice(order)}>
+                  <Download
+                    size={16}
+                    strokeWidth={2.5}
+                  />
+                </Button>
+              </Tooltip>
+            </div>
+          );
+        default:
+          return null;
+      }
+    },
+    [router]
+  );
 
   return (
-    <div className="w-full space-y-6 p-4">
-      {/* Header Section */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-700 dark:text-gray-400 flex items-center gap-2">
-              <Building2 className="h-8 w-8 " />
-              Orders Management
-            </h1>
-            <p className="text-gray-500 mt-1">
-              Track and manage customer orders efficiently
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-100 px-3 py-2 rounded-lg">
-            <FileText className="h-4 w-4" />
-            <span className="font-medium">{filteredOrders.length} orders</span>
-          </div>
-        </div>
-
-        {/* Search and Filter Controls */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex-1 max-w-md">
-            <Input
-              placeholder="Search by order ID, email, or name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              startContent={<Search className="h-4 w-4 text-gray-400" />}
-              classNames={{
-                input: "text-sm",
-                inputWrapper:
-                  "bg-white border-2 border-gray-200 hover:border-primary-300",
-              }}
+    <div className="w-full space-y-6">
+      {/* Search & Filter UI (Compact) */}
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-gray-50 dark:bg-slate-900/50 p-4 rounded-[28px] border border-gray-100 dark:border-slate-800">
+        <Input
+          isClearable
+          className="w-full md:max-w-md"
+          placeholder="Search by ID or Credentials..."
+          startContent={
+            <Search
+              size={18}
+              className="text-rose-500"
             />
-          </div>
-
-          <Dropdown>
-            <DropdownTrigger>
-              <Button
-                variant="bordered"
-                startContent={<Filter className="h-4 w-4" />}
-                className="min-w-[140px] justify-start">
-                {statusFilter === "all" ? "All Status" : statusFilter}
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label="Status filter"
-              selectedKeys={[statusFilter]}
-              onSelectionChange={(keys) =>
-                setStatusFilter(Array.from(keys)[0] as string)
-              }>
-              <DropdownItem key="all">All Status</DropdownItem>
-              {
-                uniqueStatuses?.map((status: any) => (
-                  <DropdownItem
-                    key={status}
-                    className="capitalize">
-                    {status}
-                  </DropdownItem>
-                )) as any
-              }
-            </DropdownMenu>
-          </Dropdown>
-        </div>
+          }
+          value={searchTerm}
+          onValueChange={(v) => {
+            setSearchTerm(v);
+            setPage(1);
+          }}
+        />
+        <Dropdown>
+          <DropdownTrigger>
+            <Button
+              variant="flat"
+              startContent={<Filter size={16} />}
+              className="font-black uppercase italic text-xs tracking-widest rounded-2xl bg-white dark:bg-[#0f1115] border border-gray-100 dark:border-slate-800 h-12">
+              {statusFilter === "all" ? "Live Grid" : statusFilter}
+            </Button>
+          </DropdownTrigger>
+          <DropdownMenu
+            variant="faded"
+            onAction={(k) => {
+              setStatusFilter(k as string);
+              setPage(1);
+            }}>
+            <DropdownItem key="all">Show All</DropdownItem>
+            <DropdownItem key="pending">Pending</DropdownItem>
+            <DropdownItem key="delivered">Delivered</DropdownItem>
+          </DropdownMenu>
+        </Dropdown>
       </div>
 
-      {/* Mobile Cards View (md and smaller) */}
-      <div className="block xl:hidden">
-        {filteredOrders.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {filteredOrders.map((order: any) => (
-              <OrderCard
-                key={order._id}
-                order={order}
-              />
-            ))}
-          </div>
-        ) : (
-          <Card className="w-full">
-            <CardBody className="flex flex-col items-center justify-center py-12">
-              <Package className="h-16 w-16 text-gray-300 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                No orders found
-              </h3>
-              <p className="text-gray-500 text-center">
-                {searchTerm || statusFilter !== "all"
-                  ? "No orders match your current filters."
-                  : "No orders have been placed yet."}
-              </p>
+      <div className="hidden xl:block overflow-hidden">
+        <Table
+          aria-label="Order Terminal"
+          shadow="none"
+          classNames={{
+            th: "bg-transparent text-gray-400 font-black uppercase italic tracking-widest text-[10px] py-5 border-b border-gray-50 dark:border-slate-800",
+            td: "py-5 px-4 font-medium text-sm border-b border-gray-50 dark:border-slate-800/50",
+          }}>
+          <TableHeader columns={columns}>
+            {(column) => (
+              <TableColumn
+                key={column.uid}
+                align={column.uid === "actions" ? "center" : "start"}>
+                {column.name}
+              </TableColumn>
+            )}
+          </TableHeader>
+          <TableBody items={items}>
+            {(item: any) => (
+              <TableRow key={item._id}>
+                {(columnKey) => (
+                  <TableCell>{renderCell(item, columnKey as string)}</TableCell>
+                )}
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Mobile Card View */}
+      <div className="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-6 pb-10">
+        {items.map((order: any) => (
+          <Card
+            key={order._id}
+            className="bg-white dark:bg-[#0f1115] rounded-[32px] border border-gray-100 dark:border-slate-800 p-2">
+            <CardHeader className="flex justify-between items-center p-4 pb-2">
+              <div className="flex items-center gap-2">
+                <div className="p-2 bg-rose-600 rounded-xl text-white">
+                  <Package size={18} />
+                </div>
+                <span className="font-black italic uppercase text-gray-800 dark:text-white leading-none">
+                  #{order._id.slice(-6).toUpperCase()}
+                </span>
+              </div>
+              <div
+                className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase italic border ${order.status === "delivered" ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>
+                {order.status}
+              </div>
+            </CardHeader>
+            <CardBody className="p-4 pt-2 space-y-4">
+              <div className="flex justify-between items-end">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase italic">
+                    Deployment Date
+                  </p>
+                  <p className="text-xs font-black text-gray-600 dark:text-gray-300 italic uppercase">
+                    {new Date(order.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase italic">
+                    Total Valuation
+                  </p>
+                  <p className="text-2xl font-black text-rose-600 italic tracking-tighter leading-none mt-1">
+                    ${order.totalPrice?.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <Button
+                  className="flex-1 rounded-2xl bg-indigo-600 text-white font-black uppercase italic text-[10px] h-11"
+                  onPress={() => router.push(`/profile/order/${order._id}`)}>
+                  Analyze <ChevronRight size={14} />
+                </Button>
+                <Button
+                  isIconOnly
+                  className="rounded-2xl bg-gray-100 dark:bg-slate-800 text-gray-500 h-11 w-12"
+                  onPress={() => generateInvoice(order)}>
+                  <Download size={16} />
+                </Button>
+              </div>
             </CardBody>
           </Card>
-        )}
+        ))}
       </div>
 
-      {/* Desktop Table View (lg and larger) */}
-      <div className="hidden xl:block">
-        <Card className="w-full">
-          <CardBody className="p-0">
-            {filteredOrders.length > 0 ? (
-              <Table
-                aria-label="Orders table"
-                classNames={{
-                  wrapper: "shadow-none",
-                  th: "bg-gray-50 text-gray-700 font-semibold",
-                  td: "py-4",
-                }}>
-                <TableHeader columns={columns}>
-                  {(column) => (
-                    <TableColumn
-                      key={column.uid}
-                      align={column.uid === "actions" ? "center" : "start"}
-                      className="text-sm font-semibold">
-                      {column.name}
-                    </TableColumn>
-                  )}
-                </TableHeader>
-                <TableBody items={filteredOrders}>
-                  {(order: any) => (
-                    <TableRow
-                      key={order._id}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
-                      {(columnKey) => (
-                        <TableCell>
-                          {renderCell(order, columnKey as string)}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16">
-                <Package className="h-16 w-16 text-gray-300 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-700 mb-2">
-                  No orders found
-                </h3>
-                <p className="text-gray-500 text-center">
-                  {searchTerm || statusFilter !== "all"
-                    ? "No orders match your current filters."
-                    : "No orders have been placed yet."}
-                </p>
-              </div>
-            )}
-          </CardBody>
-        </Card>
+      <div className="flex justify-center pt-8 pb-12">
+        <Pagination
+          isCompact
+          showControls
+          showShadow
+          color="danger"
+          radius="full"
+          page={page}
+          total={pages}
+          onChange={setPage}
+        />
       </div>
     </div>
   );

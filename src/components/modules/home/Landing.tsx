@@ -13,7 +13,7 @@ export default function Landing() {
   const activePromo =
     deals && deals.length > 0
       ? deals[deals.length - 1].title
-      : "Ignite Your Performance. Track-Ready Tires.";
+      : "Performance Tires. Track-Ready Quality.";
 
   return (
     <div className="pb-20 bg-white dark:bg-black">
@@ -27,13 +27,13 @@ export default function Landing() {
             />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs sm:text-base font-black uppercase italic tracking-wider">
+            <span className="text-[10px] sm:text-base font-black uppercase italic tracking-wider">
               {activePromo}
             </span>
             <span className="hidden sm:inline-block opacity-50">|</span>
             <a
               href="/deals"
-              className="group flex items-center gap-1 text-xs sm:text-base font-black uppercase italic text-yellow-300 hover:text-white transition-colors">
+              className="group flex items-center gap-1 text-[11px] sm:text-base font-black uppercase italic text-yellow-300 hover:text-white transition-colors">
               Claim Hot Deals{" "}
               <ChevronRight
                 size={16}

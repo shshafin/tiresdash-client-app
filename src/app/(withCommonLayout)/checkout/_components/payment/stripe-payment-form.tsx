@@ -25,7 +25,7 @@ export default function StripePaymentForm({ amount, paymentData }: StripePayment
 
    const {mutate: handleVerifyStripePayment} = useVerifyStripePayment({
     onSuccess: async(data: any) => {
-      console.log(data, 'stripe_pay');
+    
       setLoading(false);
       router.push('/order-confirmation');
     },
@@ -37,7 +37,7 @@ export default function StripePaymentForm({ amount, paymentData }: StripePayment
 
   const {mutate: handleCreatePayment} = useCreatePayment({
     onSuccess: async(data: any) => {
-      console.log(data, 'stripe_pay');
+    
       const {paymentId, sessionId} = data.data || {};
       handleVerifyStripePayment({paymentId, sessionId});
     },
@@ -65,7 +65,7 @@ export default function StripePaymentForm({ amount, paymentData }: StripePayment
       type: 'card',
       card: cardElement,
     });
-    console.log({error, paymentMethod});
+  
 
     if (error) {
       setError(error.message || "Payment failed");

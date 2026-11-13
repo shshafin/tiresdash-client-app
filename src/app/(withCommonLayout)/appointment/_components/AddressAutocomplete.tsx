@@ -106,7 +106,6 @@ export const AddressAutocomplete = ({
   useEffect(() => {
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (!apiKey) {
-      console.error("Google Maps API key is not configured");
       return;
     }
 

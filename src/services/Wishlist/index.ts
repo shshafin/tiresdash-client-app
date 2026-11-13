@@ -8,7 +8,7 @@ export const getMyWishlist = async (): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to get wishlist items!");
   }
 };
@@ -23,7 +23,7 @@ export const addItemToWishlist = async (item: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to add item to the wishlist!");
   }
 };
@@ -33,7 +33,7 @@ export const removeItemFromWishlist = async (item: any): Promise<any> => {
     const { data } = await axiosInstance.delete(`/wishlists/items/${item?.productId}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to remove item from the wishlist!");
   }
 };
@@ -43,7 +43,7 @@ export const clearWishlist = async (): Promise<any> => {
     const { data } = await axiosInstance.delete(`/wishlists/clear`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to clear wishlist");
   }
 };

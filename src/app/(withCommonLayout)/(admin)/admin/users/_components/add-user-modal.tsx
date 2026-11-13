@@ -1,104 +1,193 @@
-"use client"
+"use client";
 
-import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal"
-import { Button } from "@heroui/button"
-import { Select, SelectItem } from "@heroui/select"
-import { FormProvider } from "react-hook-form"
-import FXInput from "@/src/components/form/FXInput"
+import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal";
+import { Button } from "@heroui/button";
+import { Select, SelectItem } from "@heroui/select";
+import { FormProvider } from "react-hook-form";
+import FXInput from "@/src/components/form/FXInput";
+import { UserPlus, MapPin, BadgeInfo } from "lucide-react";
 
-const AddUserModal = ({ isOpen, onOpenChange, methods, handleSubmit, onSubmit, createUserPending }: any) => {
+const AddUserModal = ({
+  isOpen,
+  onOpenChange,
+  methods,
+  onSubmit,
+  createUserPending,
+}: any) => {
+  // 🚀 methods থেকে handleSubmit বের করে নিলাম, এখন আর এরর দিবে না
+  const { handleSubmit } = methods;
+
   const roleOptions = [
-    { value: "user", label: "User" },
-    { value: "admin", label: "Admin" },
-  ]
-
-  const countryOptions = [
-    { value: "USA", label: "United States" },
-    { value: "CA", label: "Canada" },
-    { value: "UK", label: "United Kingdom" },
-    { value: "AU", label: "Australia" },
-  ]
+    { value: "user", label: "Standard User" },
+    { value: "admin", label: "Administrator" },
+  ];
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="2xl">
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      size="3xl"
+      backdrop="blur"
+      scrollBehavior="inside"
+      placement="top-center"
+      classNames={{
+        base: "dark:bg-[#0f1115] border border-gray-100 dark:border-gray-800 rounded-[32px] p-2 mt-20 md:mt-32", // mt-20 দিয়ে নিচে নামানো হয়েছে
+        header: "border-b border-gray-50 dark:border-gray-800/50",
+        wrapper: "z-[200]",
+      }}>
       <ModalContent>
         {() => (
           <>
-            <ModalHeader className="flex flex-col gap-1">Add User</ModalHeader>
-            <ModalBody className="mb-5">
+            <ModalHeader className="flex items-center gap-3">
+              <div className="p-2.5 bg-blue-600 rounded-xl shadow-lg shadow-blue-600/20 text-white">
+                <UserPlus
+                  size={22}
+                  strokeWidth={2.5}
+                />
+              </div>
+              <div className="flex flex-col">
+                <h2 className="text-xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
+                  Recruit <span className="text-blue-600">Personnel</span>
+                </h2>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+                  System Access Provisioning
+                </p>
+              </div>
+            </ModalHeader>
+
+            <ModalBody className="py-8">
               <FormProvider {...methods}>
-                <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl mx-auto space-y-6">
-                  {/* Personal Information */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Personal Information</h3>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="First Name" name="firstName" required={true} />
-                      </div>
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Last Name" name="lastName" required={true} />
-                      </div>
+                {/* 🛠️ onSubmit হ্যান্ডেলার ফিক্স করা হয়েছে */}
+                <form
+                  onSubmit={handleSubmit(onSubmit)}
+                  className="space-y-10">
+                  {/* Section 1: Personal Profile */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-blue-600 border-b border-blue-600/10 pb-2">
+                      <BadgeInfo size={16} />
+                      <h3 className="text-xs font-black uppercase tracking-widest italic">
+                        Personal Profile
+                      </h3>
                     </div>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Email" name="email" type="email" required={true} />
-                      </div>
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Phone" name="phone" required={true} />
-                      </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <FXInput
+                        label="First Name"
+                        name="firstName"
+                        required={true}
+                        placeholder="e.g. John"
+                      />
+                      <FXInput
+                        label="Last Name"
+                        name="lastName"
+                        required={true}
+                        placeholder="e.g. Doe"
+                      />
+                      <FXInput
+                        label="Email Address"
+                        name="email"
+                        type="email"
+                        required={true}
+                        placeholder="john@tiresdash.com"
+                      />
+                      <FXInput
+                        label="Contact Number"
+                        name="phone"
+                        required={true}
+                        placeholder="+1 (555) 000-0000"
+                      />
                     </div>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[200px]">
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-end">
+                      <div className="space-y-1.5">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-1 italic">
+                          Access Level
+                        </p>
                         <Select
-                          label="Role"
-                          placeholder="Select role"
+                          variant="bordered"
+                          placeholder="Select Role"
                           {...methods.register("role")}
                           defaultSelectedKeys={["user"]}
-                        >
+                          classNames={{
+                            trigger:
+                              "h-14 rounded-2xl border-gray-100 dark:border-gray-800 focus-within:!border-blue-500",
+                          }}>
                           {roleOptions.map((role) => (
-                            <SelectItem key={role.value}>
+                            <SelectItem
+                              key={role.value}
+                              textValue={role.label}>
                               {role.label}
                             </SelectItem>
                           ))}
                         </Select>
                       </div>
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Password" name="password" type="text" required={true} />
-                      </div>
+                      <FXInput
+                        label="Security Password"
+                        name="password"
+                        type="text"
+                        required={true}
+                        placeholder="min 6 characters"
+                      />
                     </div>
                   </div>
 
-                  {/* Address Information */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Address Information</h3>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[300px]">
-                        <FXInput label="Address Line 1" name="addressLine1" required={true} />
-                      </div>
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Address Line 2" name="addressLine2" />
-                      </div>
+                  {/* Section 2: Deployment Address */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-orange-600 border-b border-orange-600/10 pb-2">
+                      <MapPin size={16} />
+                      <h3 className="text-xs font-black uppercase tracking-widest italic">
+                        Deployment Address
+                      </h3>
                     </div>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput label="City" name="city" required={true} />
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      <div className="md:col-span-2">
+                        <FXInput
+                          label="Address Line 1"
+                          name="addressLine1"
+                          required={true}
+                          placeholder="Street address, P.O. box"
+                        />
                       </div>
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput label="State" name="state" required={true} />
-                      </div>
-                      <div className="flex-1 min-w-[120px]">
-                        <FXInput label="Zip Code" name="zipCode" required={true} />
-                      </div>
+                      <FXInput
+                        label="Apt/Suite"
+                        name="addressLine2"
+                        placeholder="Unit, Building"
+                      />
                     </div>
-                    <div className="flex flex-wrap gap-4">
-                      <div className="flex-1 min-w-[200px]">
-                        <FXInput label="Country" name="country" required={true} />
-                      </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+                      <FXInput
+                        label="City"
+                        name="city"
+                        required={true}
+                      />
+                      <FXInput
+                        label="State/Prov"
+                        name="state"
+                        required={true}
+                      />
+                      <FXInput
+                        label="Zip Code"
+                        name="zipCode"
+                        required={true}
+                      />
+                      <FXInput
+                        label="Country"
+                        name="country"
+                        required={true}
+                        defaultValue="USA"
+                      />
                     </div>
                   </div>
 
-                  <Button color="primary" type="submit" className="w-full px-6 py-2 rounded text-sm font-medium transition-all transform bg-gradient-to-r from-purple-500 to-indigo-600 hover:scale-105 focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50" disabled={createUserPending}>
-                    {createUserPending ? "Creating..." : "Create User"}
+                  <Button
+                    type="submit"
+                    disabled={createUserPending}
+                    className="w-full h-14 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase italic tracking-widest rounded-2xl shadow-xl shadow-blue-600/20 transition-all active:scale-95">
+                    {createUserPending
+                      ? "Transmitting Data..."
+                      : "Finalize Recruitment"}
                   </Button>
                 </form>
               </FormProvider>
@@ -107,7 +196,7 @@ const AddUserModal = ({ isOpen, onOpenChange, methods, handleSubmit, onSubmit, c
         )}
       </ModalContent>
     </Modal>
-  )
-}
+  );
+};
 
-export default AddUserModal
+export default AddUserModal;

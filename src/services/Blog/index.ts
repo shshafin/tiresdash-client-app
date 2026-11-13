@@ -12,7 +12,7 @@ export const createBlog = async (BlogData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to create Blog");
   }
 };
@@ -27,7 +27,7 @@ export const updateBlog = async (id: string, BlogData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to update Blog");
   }
 };
@@ -37,7 +37,7 @@ export const deleteBlog = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/blogs/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to delete Blog");
   }
 };

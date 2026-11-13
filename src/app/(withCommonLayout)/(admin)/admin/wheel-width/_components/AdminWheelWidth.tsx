@@ -100,7 +100,7 @@ export default function AdminWheelWidth() {
     isError,
     refetch,
   } = useGetWheelWidths({}); // Get existing wheel widths
-  console.log(wheelWidths);
+
 
   // Handle form submission
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
@@ -112,7 +112,7 @@ export default function AdminWheelWidth() {
   };
 
   const onEditSubmit: SubmitHandler<FieldValues> = async (data) => {
-    console.log(data);
+  
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value as string);

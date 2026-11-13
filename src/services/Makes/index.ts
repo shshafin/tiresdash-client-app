@@ -12,7 +12,7 @@ export const createMake = async (makeData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create make");
   }
 };
@@ -27,7 +27,7 @@ export const updateMake = async (id: string, makeData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to update make");
   }
 };
@@ -37,7 +37,7 @@ export const deleteMake = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/makes/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to delete make");
   }
 };

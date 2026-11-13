@@ -13,7 +13,6 @@ import { Tooltip } from "@heroui/tooltip";
 import { Select, SelectItem } from "@heroui/select";
 import { Input } from "@heroui/input";
 import { Pagination } from "@heroui/pagination";
-import { DeleteIcon } from "@/src/icons";
 import {
   Eye,
   Search,
@@ -22,11 +21,18 @@ import {
   User,
   DollarSign,
   CreditCard,
+  Trash2,
+  Package,
+  CheckCircle2,
+  Clock,
+  Truck,
+  AlertCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUpdateOrderStatus } from "@/src/hooks/order.hook";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 export default function OrderTable({
   orders,
@@ -44,27 +50,33 @@ export default function OrderTable({
     useUpdateOrderStatus({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["GET_ORDERS"] });
-        toast.success("Status updated");
+        toast.success("Order deployment status updated!");
       },
     });
 
-  // Helper to get status color
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case "pending":
-        return "warning";
-      case "processing":
-        return "primary";
-      case "shipped":
-        return "secondary";
-      case "delivered":
-        return "success";
-      case "cancelled":
-      case "refunded":
-        return "danger";
-      default:
-        return "default";
-    }
+  // 🏎️ Premium Status Badges mapping
+  const statusConfig: any = {
+    pending: { color: "warning", icon: <Clock size={12} />, label: "Pending" },
+    processing: {
+      color: "primary",
+      icon: <Package size={12} />,
+      label: "Processing",
+    },
+    shipped: {
+      color: "secondary",
+      icon: <Truck size={12} />,
+      label: "Shipped",
+    },
+    delivered: {
+      color: "success",
+      icon: <CheckCircle2 size={12} />,
+      label: "Delivered",
+    },
+    cancelled: {
+      color: "danger",
+      icon: <AlertCircle size={12} />,
+      label: "Cancelled",
+    },
   };
 
   const filteredItems = useMemo(() => {
@@ -90,54 +102,55 @@ export default function OrderTable({
   }, [page, filteredItems]);
 
   const ActionButtons = ({ order }: { order: any }) => (
-    <div className="flex gap-4 justify-center items-center">
+    <div className="flex gap-3 justify-center items-center">
       <Tooltip
-        content="View Details"
-        color="primary">
-        <button
+        content="Order Intelligence"
+        color="foreground"
+        closeDelay={0}>
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => router.push(`/admin/order/${order._id}`)}
-          className="text-blue-500 dark:text-blue-400 hover:scale-110 transition-transform">
-          <Eye size={22} />
-        </button>
+          className="p-2 rounded-xl bg-blue-500/10 text-blue-600 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+          <Eye
+            size={18}
+            strokeWidth={2.5}
+          />
+        </motion.button>
       </Tooltip>
       <Tooltip
-        content="Delete Order"
-        color="danger">
-        <button
+        content="Purge Order"
+        color="danger"
+        closeDelay={0}>
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => {
             setSelectedOrder(order);
             onDeleteOpen();
           }}
-          className="text-danger hover:scale-110 transition-transform">
-          <DeleteIcon />
-        </button>
+          className="p-2 rounded-xl bg-rose-500/10 text-rose-600 hover:bg-rose-600 hover:text-white transition-all shadow-sm">
+          <Trash2
+            size={18}
+            strokeWidth={2.5}
+          />
+        </motion.button>
       </Tooltip>
     </div>
   );
 
-  const PaymentBadge = ({ status }: { status: string }) => {
-    const isPaid =
-      status?.toLowerCase() === "completed" || status?.toLowerCase() === "paid";
-    return (
-      <span
-        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${isPaid ? "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400" : "bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-400"}`}>
-        {status?.toUpperCase() || "PENDING"}
-      </span>
-    );
-  };
-
   return (
-    <div className="w-full space-y-6 text-gray-900 dark:text-gray-100">
-      {/* --- Search & Filter --- */}
-      <div className="flex flex-wrap gap-4 justify-between items-center bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800">
+    <div className="w-full space-y-6">
+      {/* 🛠️ Modern Filters */}
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white dark:bg-[#0f1115] p-4 rounded-[24px] border border-gray-100 dark:border-gray-800 shadow-sm">
         <Input
           isClearable
-          className="w-full sm:max-w-[350px]"
-          placeholder="Search orders..."
+          className="w-full md:max-w-sm"
+          placeholder="Search Order ID or Customer..."
           startContent={
             <Search
               size={18}
-              className="text-rose-400"
+              className="text-rose-500"
             />
           }
           value={filterValue}
@@ -145,104 +158,112 @@ export default function OrderTable({
             setFilterValue(val);
             setPage(1);
           }}
-          variant="bordered"
-          color="secondary"
-        />
-        <Select
-          labelPlacement="outside"
-          startContent={
-            <Filter
-              size={16}
-              className="text-rose-500"
-            />
-          }
-          className="w-full sm:w-48"
-          selectedKeys={[statusFilter]}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
+          classNames={{
+            inputWrapper: "rounded-2xl border-gray-100 dark:border-gray-800",
           }}
-          color="secondary"
-          variant="bordered">
-          <SelectItem key="all">All Status</SelectItem>
-          <SelectItem
-            key="pending"
-            className="text-warning">
-            Pending
-          </SelectItem>
-          <SelectItem
-            key="processing"
-            className="text-primary">
-            Processing
-          </SelectItem>
-          <SelectItem
-            key="shipped"
-            className="text-secondary">
-            Shipped
-          </SelectItem>
-          <SelectItem
-            key="delivered"
-            className="text-success">
-            Delivered
-          </SelectItem>
-          <SelectItem
-            key="cancelled"
-            className="text-danger">
-            Cancelled
-          </SelectItem>
-        </Select>
+        />
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <Select
+            className="min-w-[160px]"
+            placeholder="Filter Status"
+            selectedKeys={[statusFilter]}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            classNames={{
+              trigger: "rounded-2xl border-gray-100 dark:border-gray-800",
+            }}>
+            <SelectItem key="all">All Logs</SelectItem>
+            {(Object as any).keys(statusConfig as any).map((key: any) => (
+              <SelectItem
+                key={key}
+                textValue={statusConfig[key].label}>
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-2 h-2 rounded-full bg-${statusConfig[key].color}`}
+                  />
+                  {statusConfig[key].label}
+                </div>
+              </SelectItem>
+            ))}
+          </Select>
+        </div>
       </div>
 
-      {/* --- Desktop View --- */}
-      <div className="hidden lg:block bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden">
+      {/* 🖥️ Desktop Blueprint View */}
+      <div className="hidden lg:block bg-white dark:bg-[#0f1115] rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-xl overflow-hidden">
         <Table
-          aria-label="Order Table"
+          aria-label="Orders Grid"
           shadow="none"
-          className="dark:bg-gray-900">
+          classNames={{
+            th: "bg-gray-50/50 dark:bg-gray-900/50 text-gray-400 font-black uppercase italic tracking-widest text-[10px] py-5 border-b border-gray-100 dark:border-gray-800",
+            td: "py-5 px-4 font-medium text-sm border-b border-gray-50 dark:border-gray-800/50",
+          }}>
           <TableHeader>
-            <TableColumn>ORDER & DATE</TableColumn>
-            <TableColumn>CUSTOMER</TableColumn>
-            <TableColumn>TOTAL</TableColumn>
-            <TableColumn>PAYMENT</TableColumn>
-            <TableColumn>ORDER STATUS</TableColumn>
-            <TableColumn align="center">ACTIONS</TableColumn>
+            <TableColumn>TRANSACTION</TableColumn>
+            <TableColumn>PERSONNEL</TableColumn>
+            <TableColumn>VALUATION</TableColumn>
+            <TableColumn>PAYMENT STATUS</TableColumn>
+            <TableColumn>DEPLOYMENT STATUS</TableColumn>
+            <TableColumn align="center">OPERATIONS</TableColumn>
           </TableHeader>
           <TableBody items={items}>
             {(item: any) => (
               <TableRow
                 key={item._id}
-                className="border-b border-gray-100 dark:border-gray-800 hover:bg-rose-50/30 dark:hover:bg-rose-900/10 transition-colors">
+                className="group hover:bg-rose-50/20 dark:hover:bg-rose-950/5 transition-colors">
                 <TableCell>
                   <div className="flex flex-col">
-                    <span className="font-bold text-rose-600 dark:text-rose-400">
+                    <span className="font-black italic uppercase tracking-tight text-rose-600 dark:text-rose-400 leading-none">
                       #{item._id.slice(-6).toUpperCase()}
                     </span>
-                    <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-gray-400 mt-1 flex items-center gap-1 uppercase tracking-widest">
                       <Calendar size={10} />{" "}
                       {new Date(item.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex flex-col">
-                    <span className="font-semibold">
-                      {item.user?.firstName}
-                    </span>
-                    <span className="text-tiny text-gray-500">
-                      {item.user?.email}
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-[10px] font-black italic border border-gray-200 dark:border-gray-700">
+                      {item.user?.firstName?.[0]}
+                      {item.user?.lastName?.[0]}
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-bold text-gray-900 dark:text-white leading-tight italic uppercase text-xs">
+                        {item.user?.firstName} {item.user?.lastName}
+                      </span>
+                      <span className="text-[10px] text-gray-500 font-medium">
+                        {item.user?.email}
+                      </span>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center font-black italic text-gray-900 dark:text-white">
+                    <DollarSign
+                      size={14}
+                      className="text-emerald-500"
+                    />
+                    <span className="text-base tracking-tighter">
+                      {item.totalPrice?.toFixed(2)}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="font-bold text-gray-800 dark:text-gray-200">
-                  ${item.totalPrice?.toFixed(2)}
-                </TableCell>
                 <TableCell>
-                  <PaymentBadge status={item.payment?.paymentStatus} />
+                  <div
+                    className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[9px] font-black uppercase italic border ${
+                      item.payment?.paymentStatus?.toLowerCase() === "completed"
+                        ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                        : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                    }`}>
+                    {item.payment?.paymentStatus || "PENDING"}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <Select
                     size="sm"
-                    color={getStatusColor(item.status)}
                     className="w-32"
                     selectedKeys={[item.status]}
                     onChange={(e) =>
@@ -251,12 +272,18 @@ export default function OrderTable({
                         status: e.target.value,
                       })
                     }
-                    isDisabled={isUpdatingStatus}>
-                    <SelectItem key="pending">Pending</SelectItem>
-                    <SelectItem key="processing">Processing</SelectItem>
-                    <SelectItem key="shipped">Shipped</SelectItem>
-                    <SelectItem key="delivered">Delivered</SelectItem>
-                    <SelectItem key="cancelled">Cancelled</SelectItem>
+                    isDisabled={isUpdatingStatus}
+                    classNames={{
+                      trigger:
+                        "rounded-xl border-gray-100 dark:border-gray-800 h-9",
+                    }}>
+                    {Object.keys(statusConfig).map((key) => (
+                      <SelectItem
+                        key={key}
+                        textValue={statusConfig[key].label}>
+                        {statusConfig[key].label}
+                      </SelectItem>
+                    ))}
                   </Select>
                 </TableCell>
                 <TableCell>
@@ -268,69 +295,73 @@ export default function OrderTable({
         </Table>
       </div>
 
-      {/* --- Tablet & Mobile Card View --- */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-4">
+      {/* 📱 Card View for Smaller Screens */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-6">
         {items.map((order: any) => (
           <div
             key={order._id}
-            className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm flex flex-col gap-3 hover:border-rose-300 dark:hover:border-rose-500/50 transition-all">
+            className="bg-white dark:bg-[#0f1115] p-6 rounded-[28px] border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col gap-4">
             <div className="flex justify-between items-start">
               <div className="flex flex-col">
-                <span className="font-bold text-rose-500">
+                <span className="text-lg font-black italic uppercase tracking-tighter text-rose-600 leading-none">
                   #{order._id.slice(-6).toUpperCase()}
                 </span>
-                <span className="text-[10px] text-gray-400">
+                <span className="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-widest">
                   {new Date(order.createdAt).toLocaleDateString()}
                 </span>
               </div>
               <ActionButtons order={order} />
             </div>
-
-            <div className="grid grid-cols-2 gap-2 py-2 border-y dark:border-gray-800">
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-                <User size={12} /> {order.user?.firstName}
+            <div className="grid grid-cols-2 gap-4 py-4 border-y border-gray-50 dark:border-gray-800/50">
+              <div className="space-y-1">
+                <p className="text-[9px] font-bold text-gray-400 uppercase italic">
+                  Personnel
+                </p>
+                <p className="text-xs font-black text-gray-700 dark:text-gray-200 uppercase truncate">
+                  {order.user?.firstName}
+                </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-gray-800 dark:text-white">
-                <DollarSign size={12} /> ${order.totalPrice?.toFixed(2)}
-              </div>
-              <div className="flex items-center gap-2 text-xs">
-                <CreditCard size={12} />{" "}
-                <PaymentBadge status={order.payment?.paymentStatus} />
+              <div className="space-y-1">
+                <p className="text-[9px] font-bold text-gray-400 uppercase italic">
+                  Revenue
+                </p>
+                <p className="text-xs font-black text-emerald-600 italic">
+                  ${order.totalPrice?.toFixed(2)}
+                </p>
               </div>
             </div>
-
-            <div className="pt-1">
-              <Select
-                size="sm"
-                variant="flat"
-                color={getStatusColor(order.status)}
-                label="Update Status"
-                selectedKeys={[order.status]}
-                onChange={(e) =>
-                  updateOrderStatus({ id: order._id, status: e.target.value })
-                }
-                isDisabled={isUpdatingStatus}>
-                <SelectItem key="pending">Pending</SelectItem>
-                <SelectItem key="processing">Processing</SelectItem>
-                <SelectItem key="shipped">Shipped</SelectItem>
-                <SelectItem key="delivered">Delivered</SelectItem>
-                <SelectItem key="cancelled">Cancelled</SelectItem>
-              </Select>
-            </div>
+            <Select
+              size="sm"
+              label="Calibration Status"
+              selectedKeys={[order.status]}
+              onChange={(e) =>
+                updateOrderStatus({ id: order._id, status: e.target.value })
+              }
+              isDisabled={isUpdatingStatus}
+              classNames={{ trigger: "rounded-xl" }}>
+              {Object.keys(statusConfig).map((key) => (
+                <SelectItem key={key}>{statusConfig[key].label}</SelectItem>
+              ))}
+            </Select>
           </div>
         ))}
       </div>
 
-      {/* --- Pagination --- */}
-      <div className="flex justify-center pb-8">
+      {/* 🕹️ Footer Pagination */}
+      <div className="flex justify-center pt-10 pb-20">
         <Pagination
           isCompact
           showControls
-          color="secondary"
-          variant="flat"
+          showShadow
+          color="danger"
+          radius="full"
           page={page}
           total={pages}
           onChange={setPage}
+          classNames={{
+            cursor:
+              "bg-rose-600 text-white font-black italic shadow-lg shadow-rose-600/20",
+          }}
         />
       </div>
     </div>

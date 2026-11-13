@@ -1,3 +1,6 @@
+"use client";
+
+import React from "react";
 import {
   Table,
   TableHeader,
@@ -7,110 +10,180 @@ import {
   TableCell,
 } from "@heroui/table";
 import { Tooltip } from "@heroui/tooltip";
-import { DeleteIcon, EditIcon } from "@/src/icons";
 import Image from "next/image";
 import { envConfig } from "@/src/config/envConfig";
-import { Eye, ViewIcon } from "lucide-react";
+import {
+  Eye,
+  Edit3,
+  Trash2,
+  Calendar,
+  ShieldCheck,
+  DollarSign,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 
 export const columns = [
-  { name: "NAME", uid: "name" },
+  { name: "PRODUCT SPECS", uid: "name" },
   { name: "YEAR", uid: "year" },
   { name: "BRAND", uid: "brand" },
   { name: "PRICE", uid: "price" },
-  { name: "IMAGE", uid: "images" },
-  { name: "ACTIONS", uid: "actions" },
+  { name: "OPERATIONS", uid: "actions" },
 ];
 
 export default function TiresTable({
   tires,
   setSelectedTire,
   onDeleteOpen,
-  onEditOpen,
 }: any) {
   const router = useRouter();
 
-  const renderCell = (tire: any, columnKey: any) => {
-    const cellValue = tire[columnKey];
+  const renderCell = React.useCallback(
+    (tire: any, columnKey: React.Key) => {
+      switch (columnKey) {
+        case "name":
+          return (
+            <div className="flex items-center gap-4">
+              {/* Image Section */}
+              <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 group-hover:border-orange-500/50 transition-colors">
+                {tire.images && tire.images.length > 0 ? (
+                  <Image
+                    src={`${envConfig.base_url}${tire.images[0]}`}
+                    alt={tire.name}
+                    fill
+                    className="object-cover scale-110 group-hover:scale-125 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-[10px] text-gray-400 font-bold uppercase italic">
+                    No Pic
+                  </div>
+                )}
+              </div>
+              {/* Name and ID */}
+              <div className="flex flex-col">
+                <span className="font-black italic uppercase tracking-tighter text-gray-900 dark:text-white text-sm leading-tight">
+                  {tire.name}
+                </span>
+                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+                  SKU: {tire._id.slice(-8).toUpperCase()}
+                </span>
+              </div>
+            </div>
+          );
 
-    switch (columnKey) {
-      case "name":
-        return tire?.name;
-
-      case "year":
-        return tire?.year?.year;
-
-      case "brand":
-        return tire?.brand?.name;
-
-      case "price":
-        return tire?.price;
-
-      case "images":
-        return (
-          <div>
-            {tire.images && tire.images.length > 0 ? (
-              <Image
-                src={`${envConfig.base_url}${tire.images[0]}`}
-                alt={tire.name}
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-lg object-cover"
+        case "year":
+          return (
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 font-bold italic">
+              <Calendar
+                size={14}
+                className="text-orange-600"
               />
-            ) : (
-              <span className="text-sm text-gray-400">No Images</span>
-            )}
-          </div>
-        );
-      case "actions":
-        return (
-          <div className="flex justify-center items-center gap-2">
-            <Tooltip content="View">
-              <span
-                onClick={() => {
-                  setSelectedTire(tire);
-                  router.push(`/admin/tire/${tire._id}`);
-                }}
-                className="text-lg text-blue-500 cursor-pointer active:opacity-50">
-                <Eye />
-              </span>
-            </Tooltip>
+              <span className="text-sm">{tire?.year?.year || "N/A"}</span>
+            </div>
+          );
 
-            <Tooltip content="Edit">
-              <span
-                onClick={() => {
-                  router.push(`/admin/tire/update/${tire._id}`); // navigate to dynamic update page
-                }}
-                className="text-lg text-default-400 cursor-pointer active:opacity-50">
-                <EditIcon />
+        case "brand":
+          return (
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/10 text-orange-600 border border-orange-600/20 shadow-sm">
+              <ShieldCheck size={12} />
+              <span className="text-[10px] font-black uppercase italic tracking-wider">
+                {tire?.brand?.name || "Generic"}
               </span>
-            </Tooltip>
+            </div>
+          );
 
-            <Tooltip
-              content="Delete"
-              className="bg-rose-600">
-              <span
-                onClick={() => {
-                  setSelectedTire(tire);
-                  onDeleteOpen();
-                }}
-                className="text-lg text-danger cursor-pointer active:opacity-50">
-                <DeleteIcon />
+        case "price":
+          return (
+            <div className="flex items-center font-black italic text-gray-900 dark:text-white">
+              <DollarSign
+                size={14}
+                className="text-emerald-500"
+              />
+              <span className="text-lg tracking-tighter">
+                {tire.price.toFixed(2)}
               </span>
-            </Tooltip>
-          </div>
-        );
+            </div>
+          );
 
-      default:
-        return cellValue;
-    }
-  };
+        case "actions":
+          return (
+            <div className="flex justify-center items-center gap-3">
+              <Tooltip
+                content="Quick View"
+                closeDelay={0}>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    setSelectedTire(tire);
+                    router.push(`/admin/tire/${tire._id}`);
+                  }}
+                  className="p-2.5 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-600 hover:text-white transition-all">
+                  <Eye
+                    size={18}
+                    strokeWidth={2.5}
+                  />
+                </motion.button>
+              </Tooltip>
+
+              <Tooltip
+                content="Edit Specs"
+                closeDelay={0}>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => router.push(`/admin/tire/update/${tire._id}`)}
+                  className="p-2.5 rounded-xl bg-orange-500/10 text-orange-500 hover:bg-orange-600 hover:text-white transition-all">
+                  <Edit3
+                    size={18}
+                    strokeWidth={2.5}
+                  />
+                </motion.button>
+              </Tooltip>
+
+              <Tooltip
+                content="Scrap Unit"
+                color="danger"
+                closeDelay={0}>
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    setSelectedTire(tire);
+                    onDeleteOpen();
+                  }}
+                  className="p-2.5 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-600 hover:text-white transition-all">
+                  <Trash2
+                    size={18}
+                    strokeWidth={2.5}
+                  />
+                </motion.button>
+              </Tooltip>
+            </div>
+          );
+
+        default:
+          return tire[columnKey as keyof any];
+      }
+    },
+    [router, setSelectedTire, onDeleteOpen]
+  );
 
   return (
-    <div className="overflow-x-auto shadow-md rounded-lg">
-      <Table aria-label="makes Table">
+    <div className="w-full">
+      <Table
+        aria-label="Tires Inventory Table"
+        shadow="none"
+        classNames={{
+          base: "max-w-full overflow-x-auto",
+          table: "min-w-[850px]",
+          thead: "bg-transparent",
+          th: "bg-gray-50/50 dark:bg-gray-900/50 text-gray-400 font-black uppercase italic tracking-widest text-[10px] py-5 border-b border-gray-100 dark:border-gray-800",
+          td: "py-5 px-4 group-hover:bg-gray-50 dark:group-hover:bg-gray-900/30 transition-colors",
+          tr: "group border-b border-gray-50 dark:border-gray-800/50 last:border-0",
+        }}>
         <TableHeader columns={columns}>
-          {(column: any) => (
+          {(column) => (
             <TableColumn
               key={column.uid}
               align={column.uid === "actions" ? "center" : "start"}>
@@ -118,10 +191,10 @@ export default function TiresTable({
             </TableColumn>
           )}
         </TableHeader>
-        <TableBody items={tires?.data}>
+        <TableBody items={tires?.data || []}>
           {(item: any) => (
             <TableRow key={item._id}>
-              {(columnKey: any) => (
+              {(columnKey) => (
                 <TableCell>{renderCell(item, columnKey)}</TableCell>
               )}
             </TableRow>

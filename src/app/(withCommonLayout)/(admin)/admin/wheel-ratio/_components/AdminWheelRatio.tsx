@@ -73,7 +73,7 @@ export default function AdminWheelRatio() {
     id: selectedWheelRatio?._id,
   }); // Wheel ratio deletion handler
   const { data: wheelRatios, isLoading, isError, refetch } = useGetWheelRatios({}); // Get existing wheel ratios
-  console.log(wheelRatios);
+
 
   // Handle form submission
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
@@ -85,7 +85,7 @@ export default function AdminWheelRatio() {
   };
 
   const onEditSubmit: SubmitHandler<FieldValues> = async (data) => {
-    console.log(data);
+
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value as string);

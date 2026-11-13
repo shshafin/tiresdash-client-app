@@ -73,7 +73,7 @@ export default function AdminWheelDiameter() {
     id: selectedWheelDiameter?._id,
   }); // Wheel diameter deletion handler
   const { data: wheelDiameters, isLoading, isError, refetch } = useGetWheelDiameters({}); // Get existing wheel diameters
-  console.log(wheelDiameters);
+ 
 
   // Handle form submission
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
@@ -85,7 +85,7 @@ export default function AdminWheelDiameter() {
   };
 
   const onEditSubmit: SubmitHandler<FieldValues> = async (data) => {
-    console.log(data);
+  
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
       formData.append(key, value as string);

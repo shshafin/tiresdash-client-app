@@ -113,7 +113,7 @@ const Tabs = ({
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto bg-white/95 dark:bg-[#0f1115]/98 backdrop-blur-2xl rounded-t-[40px] shadow-2xl border-t border-x border-orange-500/20 overflow-hidden transition-all duration-500">
+    <div className="w-full max-w-6xl mx-auto bg-white/95 dark:bg-black/5 backdrop-blur-2xl rounded-t-[40px] shadow-2xl border-t border-x border-orange-500/20 overflow-hidden transition-all duration-500">
       {/* 🏁 Tab Headers: Fixed Grid for Mobile */}
       <div className="grid grid-cols-3 border-b border-gray-100 dark:border-gray-800 relative">
         {tabs.map((tab) => {

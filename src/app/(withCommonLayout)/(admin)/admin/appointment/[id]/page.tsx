@@ -2,7 +2,8 @@
 
 import { useGetSingleAppointment } from "@/src/hooks/appointment.hook";
 import { useParams, useRouter } from "next/navigation";
-import React from "react";
+import React, { useMemo } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   Calendar,
@@ -11,20 +12,24 @@ import {
   Mail,
   Phone,
   MapPin,
-  Car,
   Wrench,
   CheckCircle2,
   AlertCircle,
   Settings,
-  Shield,
+  ShieldCheck,
   Zap,
-  Timer,
-  Users,
-  FileText,
-  Star,
-  Award,
   CreditCard,
+  Hash,
+  Activity,
+  UserCheck,
+  Info,
+  DollarSign,
 } from "lucide-react";
+import { Spinner } from "@heroui/spinner";
+import { Button } from "@heroui/button";
+import { Card, CardBody, CardHeader } from "@heroui/card";
+import { Divider } from "@heroui/divider";
+import { Chip } from "@heroui/chip";
 
 const SingleAppointmentPage = () => {
   const params = useParams();
@@ -38,228 +43,238 @@ const SingleAppointmentPage = () => {
     refetch,
   } = useGetSingleAppointment(appointmentId);
 
-  const appointment: any = appointmentData?.data;
-  console.log(appointment);
+  const appointment = useMemo(() => appointmentData?.data, [appointmentData]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-lg font-medium text-default-600">
-            Loading appointment details...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || !appointment) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-6 p-8">
-          <AlertCircle className="w-20 h-20 text-danger mx-auto" />
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold">Appointment Not Found</h2>
-            <p className="text-default-500">
-              We couldn't load the appointment details. Please try again.
-            </p>
-          </div>
-          <button
-            onClick={() => refetch()}
-            className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-all">
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const user = appointment.user || {};
-  const services = Array.isArray(appointment.services)
-    ? appointment.services
-    : [];
-  const schedule = appointment.schedule || {};
-  const payment = appointment.payment || {};
-
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case "confirmed":
-        return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400";
-      case "payment_pending":
-      case "pending":
-        return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400";
-      case "completed":
-        return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400";
-      case "cancelled":
-        return "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/30 dark:text-red-400";
-      default:
-        return "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-400";
-    }
+  // ✅ Adaptive Status Configuration
+  const statusConfig: any = {
+    confirmed: {
+      color: "success",
+      label: "Mission Confirmed",
+      variant: "flat",
+    },
+    pending: {
+      color: "warning",
+      label: "Awaiting Calibration",
+      variant: "flat",
+    },
+    payment_pending: {
+      color: "warning",
+      label: "Funds Pending",
+      variant: "dot",
+    },
+    completed: {
+      color: "primary",
+      label: "Objective Accomplished",
+      variant: "flat",
+    },
+    cancelled: {
+      color: "danger",
+      label: "Mission Aborted",
+      variant: "bordered",
+    },
   };
 
+  if (isLoading) return <LoadingState />;
+  if (isError || !appointment) return <ErrorState onRetry={() => refetch()} />;
+
+  const currentStatus =
+    statusConfig[appointment.status?.toLowerCase()] || statusConfig.pending;
+
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors">
-      <div className="bg-content1/80 backdrop-blur-xl border-b border-divider sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => router.back()}
-                className="p-2 hover:bg-default-100 rounded-xl transition-colors">
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div>
-                <h1 className="text-2xl font-black">Appointment Details</h1>
-                <p className="text-xs font-bold text-default-400 uppercase tracking-widest">
-                  ID: {appointment._id || "N/A"}
-                </p>
-              </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0c10] text-gray-900 dark:text-slate-200 transition-colors duration-300 pb-20">
+      {/* 🏁 Adaptive Command Header */}
+      <div className="sticky top-0 z-50 bg-white/80 dark:bg-[#0a0c10]/80 backdrop-blur-2xl border-b border-gray-200 dark:border-slate-800/50">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <Button
+              isIconOnly
+              variant="flat"
+              onPress={() => router.back()}
+              className="bg-gray-100 dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl hover:bg-indigo-600 hover:text-white transition-all shadow-sm">
+              <ArrowLeft size={22} />
+            </Button>
+            <div>
+              <h1 className="text-xl md:text-2xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
+                Appointment <span className="text-indigo-600">Manifest</span>
+              </h1>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1 hidden sm:block">
+                ID: {appointment._id}
+              </p>
             </div>
-            <span
-              className={`px-4 py-2 rounded-xl text-sm font-black border uppercase tracking-tight ${getStatusColor(appointment.status)}`}>
-              {appointment.status?.replace("_", " ") || "UNKNOWN"}
-            </span>
           </div>
+          <Chip
+            startContent={<Activity size={14} />}
+            color={currentStatus.color}
+            variant={currentStatus.variant}
+            className="h-10 px-4 font-black uppercase italic tracking-widest">
+            {currentStatus.label}
+          </Chip>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="bg-content1 rounded-3xl border border-divider p-6 md:p-8 shadow-sm">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-2xl text-red-600">
-                  <Calendar className="w-6 h-6" />
+      <div className="max-w-7xl mx-auto px-6 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* 🛠️ Main Operational Logic (Left) */}
+          <div className="lg:col-span-8 space-y-8">
+            {/* Schedule Blueprint */}
+            <Card className="bg-white dark:bg-[#0f1115] border border-gray-200 dark:border-slate-800 rounded-[32px] shadow-sm">
+              <CardHeader className="p-8 pb-0">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-indigo-50 dark:bg-indigo-600/10 rounded-2xl text-indigo-600">
+                    <Calendar className="w-6 h-6" />
+                  </div>
+                  <h2 className="text-xl font-black italic uppercase text-gray-800 dark:text-white">
+                    Execution Timing
+                  </h2>
                 </div>
-                <h2 className="text-xl font-black">Schedule Information</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 bg-default-50 rounded-2xl border border-divider">
-                  <p className="text-[10px] font-black text-default-400 uppercase tracking-widest mb-1">
-                    Service Date
-                  </p>
-                  <p className="text-lg font-bold">
-                    {schedule.date
-                      ? new Date(schedule.date).toDateString()
-                      : "N/A"}
-                  </p>
-                </div>
-                <div className="p-5 bg-default-50 rounded-2xl border border-divider">
-                  <p className="text-[10px] font-black text-default-400 uppercase tracking-widest mb-1">
-                    Time Slot
-                  </p>
-                  <p className="text-lg font-bold">{schedule.time || "N/A"}</p>
-                </div>
-              </div>
-            </div>
+              </CardHeader>
+              <CardBody className="p-8 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <InfoBox
+                  label="Target Date"
+                  value={new Date(appointment.schedule?.date).toDateString()}
+                  icon={<Calendar size={18} />}
+                />
+                <InfoBox
+                  label="Time Slot"
+                  value={appointment.schedule?.time}
+                  icon={<Clock size={18} />}
+                />
+              </CardBody>
+            </Card>
 
-            <div className="bg-content1 rounded-3xl border border-divider p-6 md:p-8 shadow-sm">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl text-emerald-600">
-                  <Wrench className="w-6 h-6" />
+            {/* Service Deployment List */}
+            <Card className="bg-white dark:bg-[#0f1115] border border-gray-200 dark:border-slate-800 rounded-[32px] shadow-sm">
+              <CardHeader className="p-8 pb-0">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-600/10 rounded-2xl text-emerald-600">
+                    <Wrench className="w-6 h-6" />
+                  </div>
+                  <h2 className="text-xl font-black italic uppercase text-gray-800 dark:text-white">
+                    Service Parameters
+                  </h2>
                 </div>
-                <h2 className="text-xl font-black">Requested Services</h2>
-              </div>
-
-              <div className="space-y-4">
-                {services.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-3">
-                    {services.map((service: any) => (
-                      <div
-                        key={service._id}
-                        className="flex items-center justify-between p-5 bg-content2 rounded-2xl border border-divider">
-                        <div className="flex items-center gap-4">
-                          <div className="bg-background p-2 rounded-xl border border-divider">
-                            <Settings className="w-5 h-5 text-red-600" />
-                          </div>
-                          <div>
-                            <p className="font-bold text-foreground">
-                              {service?.serviceName || "Unknown Service"}
-                            </p>
-                            <p className="text-xs text-default-500">
-                              {service?.serviceTitle || ""}
-                            </p>
-                          </div>
+              </CardHeader>
+              <CardBody className="p-8 pt-6 space-y-4">
+                {appointment.services?.length > 0 ? (
+                  appointment.services.map((service: any) => (
+                    <div
+                      key={service._id}
+                      className="flex items-center justify-between p-6 bg-gray-50 dark:bg-slate-900/50 rounded-3xl border border-gray-100 dark:border-slate-800 hover:border-indigo-500/30 transition-all group">
+                      <div className="flex items-center gap-5">
+                        <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm group-hover:scale-110 transition-transform">
+                          <Settings className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
                         </div>
-                        {/* FIX: Safe checking for servicePrice inside map */}
-                        <p className="font-black text-red-600">
-                          ${(service?.servicePrice || 0).toFixed(2)}
-                        </p>
+                        <div>
+                          <p className="font-black italic uppercase text-gray-700 dark:text-white tracking-tight">
+                            {service?.serviceName}
+                          </p>
+                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
+                            {service?.serviceTitle || "Standard Protocol"}
+                          </p>
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                      <div className="text-right text-indigo-600 dark:text-indigo-400 font-black italic text-xl">
+                        ${(service?.servicePrice || 0).toFixed(2)}
+                      </div>
+                    </div>
+                  ))
                 ) : (
-                  <div className="p-8 text-center bg-default-50 rounded-2xl border border-dashed border-divider">
-                    <p className="text-default-400">No services found.</p>
-                  </div>
+                  <EmptyServices />
                 )}
-              </div>
-            </div>
+              </CardBody>
+            </Card>
           </div>
 
-          <div className="space-y-6">
-            <div className="bg-content1 rounded-3xl border border-divider p-6 shadow-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-primary">
-                  <CreditCard className="w-5 h-5" />
-                </div>
-                <h2 className="text-lg font-black">Payment Summary</h2>
+          {/* 📊 Intelligence Panel (Right) */}
+          <div className="lg:col-span-4 space-y-8">
+            {/* Financial Clearance Card */}
+            <Card className="bg-indigo-600 dark:bg-indigo-600 rounded-[32px] p-8 text-white shadow-xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-150 transition-transform duration-1000">
+                <DollarSign size={120} />
               </div>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center p-4 bg-default-50 rounded-2xl">
-                  <span className="text-sm font-bold text-default-500">
-                    Method
-                  </span>
-                  <span className="font-black uppercase text-xs">
-                    {payment.paymentMethod || "N/A"}
-                  </span>
+              <div className="relative z-10">
+                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-100 mb-6 flex items-center gap-2 italic">
+                  <ShieldCheck size={14} /> Settlement Summary
+                </p>
+                <div className="space-y-3 mb-8">
+                  <div className="flex justify-between items-center text-indigo-50 font-bold italic uppercase text-[10px]">
+                    <span>Base Value</span>
+                    <span>
+                      ${(appointment.payment?.amount || 0).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-indigo-50 font-bold italic uppercase text-[10px]">
+                    <span>Tax & Duty</span>
+                    <span>$0.00</span>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center p-4 bg-danger-50 dark:bg-danger-900/10 rounded-2xl">
-                  <span className="text-sm font-bold text-danger-600">
-                    Total Paid
-                  </span>
-                  {/* FIX: Safe checking for payment amount */}
-                  <span className="text-2xl font-black text-danger-600">
-                    ${(payment?.amount || 0).toFixed(2)}
-                  </span>
+                <Divider className="bg-white/20 my-6" />
+                <div className="flex justify-between items-end">
+                  <div>
+                    <p className="text-[9px] font-black uppercase text-indigo-100 tracking-widest opacity-80">
+                      Total Valuation
+                    </p>
+                    <p className="text-4xl font-black italic tracking-tighter">
+                      ${(appointment.payment?.amount || 0).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black uppercase text-indigo-100 tracking-widest opacity-80">
+                      Method
+                    </p>
+                    <p className="text-sm font-black italic uppercase">
+                      {appointment.payment?.paymentMethod || "CASH"}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-content1 rounded-3xl border border-divider p-6 shadow-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-xl text-purple-600">
-                  <User className="w-5 h-5" />
+            {/* Operative / Customer Detail */}
+            <Card className="bg-white dark:bg-[#0f1115] border border-gray-200 dark:border-slate-800 rounded-[32px] p-8 shadow-sm relative overflow-hidden">
+              <h3 className="text-[10px] font-black uppercase italic text-gray-400 mb-8 flex items-center gap-3 tracking-widest">
+                <UserCheck
+                  size={16}
+                  className="text-indigo-600"
+                />{" "}
+                Personnel Profile
+              </h3>
+              <div className="flex items-center gap-5 mb-8">
+                <div className="h-16 w-16 bg-gray-100 dark:bg-slate-800 rounded-[22px] flex items-center justify-center text-indigo-600 border border-gray-200 dark:border-slate-700 font-black text-2xl italic shadow-inner">
+                  {appointment.user?.firstName?.[0]}
                 </div>
-                <h2 className="text-lg font-black">Customer Detail</h2>
+                <div>
+                  <p className="text-lg font-black italic uppercase text-gray-800 dark:text-white leading-tight">
+                    {appointment.user?.firstName} {appointment.user?.lastName}
+                  </p>
+                  <div className="mt-2 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-600 uppercase border border-emerald-200 dark:border-emerald-500/20 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/5">
+                    <CheckCircle2 size={10} /> Verified Operative
+                  </div>
+                </div>
               </div>
               <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <div className="p-2 bg-default-100 rounded-lg">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <p className="text-sm font-bold">
-                    {user.firstName} {user.lastName}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="p-2 bg-default-100 rounded-lg">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <p className="text-sm font-bold truncate">
-                    {user.email || "No Email"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="p-2 bg-default-100 rounded-lg">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <p className="text-sm font-bold">
-                    {user.phoneNumber || "No Phone"}
-                  </p>
-                </div>
+                <ContactItem
+                  icon={<Mail size={14} />}
+                  value={appointment.user?.email}
+                  label="Comm Link"
+                />
+                <ContactItem
+                  icon={<Phone size={14} />}
+                  value={appointment.user?.phoneNumber}
+                  label="Signal"
+                />
               </div>
+            </Card>
+
+            <div className="p-6 bg-blue-50 dark:bg-indigo-500/5 rounded-[28px] border border-blue-100 dark:border-indigo-500/10 flex gap-4">
+              <Info
+                className="text-blue-600 dark:text-indigo-400 shrink-0 mt-1"
+                size={18}
+              />
+              <p className="text-[10px] font-bold text-gray-500 dark:text-slate-400 uppercase leading-relaxed italic">
+                Deployment manifest synchronized. Verify operative credentials
+                and timing before proceeding with service execution.
+              </p>
             </div>
           </div>
         </div>
@@ -267,5 +282,83 @@ const SingleAppointmentPage = () => {
     </div>
   );
 };
+
+// 🧱 Internal Adaptive Helper Components
+const InfoBox = ({ label, value, icon }: any) => (
+  <div className="p-6 bg-gray-50 dark:bg-slate-900/50 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-inner group transition-all hover:border-indigo-500/20">
+    <div className="flex items-center gap-2 text-gray-400 dark:text-indigo-400 mb-3 opacity-80 group-hover:opacity-100">
+      {icon}
+      <p className="text-[9px] font-black uppercase tracking-[0.2em]">
+        {label}
+      </p>
+    </div>
+    <p className="text-xl font-black italic uppercase text-gray-700 dark:text-slate-100 tracking-tight">
+      {value || "UNDEFINED"}
+    </p>
+  </div>
+);
+
+const ContactItem = ({ icon, value, label }: any) => (
+  <div className="flex items-center gap-4 group">
+    <div className="p-2.5 bg-gray-50 dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-800 text-gray-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors shadow-sm">
+      {icon}
+    </div>
+    <div className="min-w-0">
+      <p className="text-[8px] font-black text-gray-400 dark:text-slate-600 uppercase tracking-widest">
+        {label}
+      </p>
+      <p className="text-xs font-bold text-gray-700 dark:text-slate-300 truncate italic">
+        {value || "NO SIGNAL"}
+      </p>
+    </div>
+  </div>
+);
+
+const LoadingState = () => (
+  <div className="min-h-screen bg-gray-50 dark:bg-[#0a0c10] flex flex-col items-center justify-center space-y-6">
+    <Spinner
+      size="lg"
+      color="danger"
+    />
+    <p className="text-sm font-black italic uppercase text-rose-600 animate-pulse tracking-[0.3em]">
+      Accessing Manifest...
+    </p>
+  </div>
+);
+
+const ErrorState = ({ onRetry }: { onRetry: () => void }) => (
+  <div className="min-h-screen bg-white dark:bg-[#0a0c10] flex items-center justify-center p-8 text-center">
+    <div className="max-w-md space-y-8 bg-gray-50 dark:bg-[#0f1115] p-12 rounded-[40px] border border-gray-200 dark:border-slate-800 shadow-xl">
+      <AlertCircle
+        size={80}
+        className="text-rose-600 mx-auto"
+      />
+      <h2 className="text-3xl font-black italic uppercase text-gray-800 dark:text-white tracking-tighter">
+        Sync Failed
+      </h2>
+      <p className="text-gray-500 dark:text-slate-500 font-medium italic leading-relaxed">
+        The requested mission manifest could not be retrieved from the central
+        nexus.
+      </p>
+      <Button
+        onPress={onRetry}
+        className="bg-rose-600 text-white font-black uppercase italic tracking-widest px-10 h-14 rounded-2xl shadow-xl shadow-rose-600/20">
+        Recalibrate
+      </Button>
+    </div>
+  </div>
+);
+
+const EmptyServices = () => (
+  <div className="p-12 text-center bg-gray-50 dark:bg-slate-900/30 rounded-3xl border border-dashed border-gray-200 dark:border-slate-800">
+    <Settings
+      size={40}
+      className="mx-auto text-gray-300 dark:text-slate-700 mb-4 animate-spin-slow"
+    />
+    <p className="text-sm font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest italic">
+      No service parameters defined.
+    </p>
+  </div>
+);
 
 export default SingleAppointmentPage;

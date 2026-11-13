@@ -5,9 +5,9 @@ import { Input } from "@heroui/input";
 import React from "react";
 import { useFormContext } from "react-hook-form";
 
-interface IProps extends IInput {}
 interface IProps extends IInput {
   rules?: any; // React Hook Form validation rules
+  placeholder?: string; // Optional placeholder
 }
 
 export default function FXInput({
@@ -19,6 +19,7 @@ export default function FXInput({
   name,
   isClearable = true,
   defaultValue = "",
+  placeholder = "",
   rules,
 }: IProps) {
   const {
@@ -26,11 +27,10 @@ export default function FXInput({
     formState: { errors },
   } = useFormContext();
 
-  // Get the error message (handle nested errors like body.password if needed)
   const errorMessage = errors?.[name]?.message as string | undefined;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1 w-full">
       <Input
         {...register(name, rules)}
         variant={variant}
@@ -38,10 +38,18 @@ export default function FXInput({
         required={required}
         type={type}
         label={label}
+        placeholder={placeholder}
         isClearable={isClearable}
         isInvalid={!!errorMessage}
         errorMessage={errorMessage}
         defaultValue={defaultValue}
+        classNames={{
+          label:
+            "text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400",
+          input: "text-sm",
+          inputWrapper:
+            "rounded-xl border-gray-200 dark:border-gray-800 hover:border-orange-500 dark:hover:border-orange-500 transition-colors",
+        }}
       />
     </div>
   );

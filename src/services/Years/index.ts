@@ -12,7 +12,6 @@ export const createYear = async (YearData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
     throw new Error("Failed to create Year");
   }
 };
@@ -27,7 +26,6 @@ export const updateYear = async (id: string, YearData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
     throw new Error("Failed to update Year");
   }
 };
@@ -37,7 +35,6 @@ export const deleteYear = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/years/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
     throw new Error("Failed to delete Year");
   }
 };

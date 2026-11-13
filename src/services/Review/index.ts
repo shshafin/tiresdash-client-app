@@ -8,7 +8,7 @@ export const getProductReviews = async (id: string, productType: string): Promis
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to get product reviews!");
   }
 };
@@ -23,7 +23,7 @@ export const createReview = async (reviewData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create review!");
   }
 };
@@ -33,7 +33,7 @@ export const deleteReview = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/reviews/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete review!");
   }
 };
@@ -48,7 +48,7 @@ export const updateReview = async (dataN: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update review");
   }
 };

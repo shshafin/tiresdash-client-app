@@ -16,7 +16,7 @@ export const createTireRatio = async (tireRatioData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create tireRatio");
   }
 };
@@ -38,7 +38,7 @@ export const updateTireRatio = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to update tireRatio");
   }
 };
@@ -48,7 +48,7 @@ export const deleteTireRatio = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/tire-ratio/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete tireRatio");
   }
 };

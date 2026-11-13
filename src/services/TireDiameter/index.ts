@@ -16,7 +16,7 @@ export const createTireDiameter = async (tireDiameterData: any): Promise<any> =>
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to create tireDiameter");
   }
 };
@@ -38,7 +38,7 @@ export const updateTireDiameter = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to update tireDiameter");
   }
 };
@@ -48,7 +48,7 @@ export const deleteTireDiameter = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/tire-diameter/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to delete tireDiameter");
   }
 };

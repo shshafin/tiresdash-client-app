@@ -7,7 +7,7 @@ export const getSingleOrder = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.get(`/order/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to get single order!");
   }
 };
@@ -26,7 +26,7 @@ export const createOrder = async (order: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to create order!");
   }
 };
@@ -45,7 +45,7 @@ export const updateOrderStatus = async (item: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to update order status");
   }
 };
@@ -57,7 +57,7 @@ export const cancelOrder = async (id: string, info: any): Promise<any> => {
     });
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to cancel order");
   }
 };
@@ -83,7 +83,7 @@ export const deleteOrder = async (id: string): Promise<any> => {
     });
     return data;
   } catch (error) {
-    console.error("Error deleting order:", error);
+  
     throw new Error("Failed to delete order");
   }
 };

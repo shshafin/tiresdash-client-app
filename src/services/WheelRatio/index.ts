@@ -16,7 +16,7 @@ export const createWheelRatio = async (wheelRatioData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to create wheelRatio");
   }
 };
@@ -38,7 +38,7 @@ export const updateWheelRatio = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to update wheelRatio");
   }
 };
@@ -48,7 +48,7 @@ export const deleteWheelRatio = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/wheel-ratio/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to delete wheelRatio");
   }
 };

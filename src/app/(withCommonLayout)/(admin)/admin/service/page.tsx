@@ -19,7 +19,7 @@ import {
   useDisclosure,
 } from "@heroui/modal";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   FieldValues,
   FormProvider,
@@ -27,9 +27,21 @@ import {
   useForm,
 } from "react-hook-form";
 import { toast } from "sonner";
-import { DataEmpty, DataError, DataLoading } from "../_components/DataFetchingStates";
+import {
+  DataEmpty,
+  DataError,
+  DataLoading,
+} from "../_components/DataFetchingStates";
 import ServicesTable from "./_component/ServicesTable";
-
+import {
+  Plus,
+  Settings2,
+  Trash2,
+  Edit3,
+  ChevronLeft,
+  ChevronRight,
+  Zap,
+} from "lucide-react";
 
 export default function AdminServicePage() {
   const queryClient = useQueryClient();
@@ -48,14 +60,16 @@ export default function AdminServicePage() {
   } = useDisclosure();
 
   const methods = useForm();
-  const { handleSubmit } = methods;
   const [selectedService, setSelectedService] = useState<IService | null>(null);
 
+  const { data: services, isLoading, isError } = useGetServices({}) as any;
+
+  // 🏎️ Mutations
   const { mutate: handleCreateService, isPending: createServicePending } =
     useCreateService({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["GET_SERVICES"] });
-        toast.success("Service created successfully");
+        toast.success("New engine service added!");
         methods.reset();
         onClose();
       },
@@ -65,8 +79,7 @@ export default function AdminServicePage() {
     useUpdateService({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["GET_SERVICES"] });
-        toast.success("Service updated successfully");
-        methods.reset();
+        toast.success("Service specs updated!");
         setSelectedService(null);
         onEditClose();
       },
@@ -77,87 +90,72 @@ export default function AdminServicePage() {
     useDeleteService({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["GET_SERVICES"] });
-        toast.success("Service deleted successfully");
-        setSelectedService(null);
+        toast.error("Service removed from catalog");
         onDeleteClose();
       },
       id: selectedService?._id,
     });
 
-  const { data: services, isLoading, isError } = useGetServices({}) as any;
+  // 📊 Client-side Pagination Logic (Optimized with useMemo)
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 8;
 
-  console.log(services);
-
-  // Client-side pagination state
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(5);
-
-  // Compute paginated data
-  const paginated: {
-    data: any[];
-    meta: { page: number; limit: number; total: number; totalPages: number };
-  } = (() => {
-    if (!services?.data)
-      return {
-        data: [],
-        meta: { page: 1, limit: pageSize, total: 0, totalPages: 1 },
-      };
+  const paginated = useMemo(() => {
+    if (!services?.data) return { data: [], totalPages: 1 };
     const total = services.data.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const page = Math.min(Math.max(1, currentPage), totalPages);
-    const start = (page - 1) * pageSize;
-    const end = start + pageSize;
-    const data = services.data.slice(start, end);
-    return { data, meta: { page, limit: pageSize, total, totalPages } };
-  })();
-
-  // Handle form submission for create
-  const onSubmit: SubmitHandler<FieldValues> = (data) => {
-    const serviceData = {
-      serviceName: data.serviceName,
-      serviceTitle: data.serviceTitle,
-      servicePrice: Number(data.servicePrice),
+    const totalPages = Math.ceil(total / pageSize) || 1;
+    const start = (currentPage - 1) * pageSize;
+    return {
+      data: services.data.slice(start, start + pageSize),
+      totalPages,
     };
+  }, [services, currentPage]);
 
-    handleCreateService(serviceData);
+  const onSubmit: SubmitHandler<FieldValues> = (data) => {
+    handleCreateService({ ...data, servicePrice: Number(data.servicePrice) });
   };
 
-  // Handle form submission for edit
-  const onEditSubmit: SubmitHandler<FieldValues> = async (data) => {
-    const serviceData = {
-      serviceName: data.serviceName,
-      serviceTitle: data.serviceTitle,
-      servicePrice: Number(data.servicePrice),
-    };
-
-    handleUpdateService(serviceData);
+  const onEditSubmit: SubmitHandler<FieldValues> = (data) => {
+    handleUpdateService({ ...data, servicePrice: Number(data.servicePrice) });
   };
 
   return (
-    <div className="p-6">
-      {/* Header section with title and button */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-md md:text-3xl font-semibold text-gray-900 dark:text-white">
-          Service Management
-        </h1>
+    <div className="space-y-8 pb-10">
+      {/* 🏁 Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-800 pb-8">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-orange-600 mb-1">
+            <Settings2 size={18} />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] italic">
+              Operations
+            </span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
+            Service <span className="text-orange-600">Catalog</span>
+          </h1>
+        </div>
+
         <Button
-          color="primary"
-          className="px-7 py-2 rounded-full text-sm font-medium transition-all transform bg-gradient-to-r from-purple-500 to-indigo-600 hover:scale-105 focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50"
           onPress={onOpen}
-        >
-          + Add Service
+          className="bg-orange-600 hover:bg-orange-700 text-white font-black uppercase italic tracking-widest rounded-2xl h-14 px-8 shadow-xl shadow-orange-600/20 transition-all active:scale-95"
+          startContent={
+            <Plus
+              size={20}
+              strokeWidth={3}
+            />
+          }>
+          Add New Service
         </Button>
       </div>
 
-      {/* Error handling */}
+      {/* 🛡️ Content States */}
       {isLoading && <DataLoading />}
       {isError && <DataError />}
       {services?.data?.length === 0 && <DataEmpty />}
 
-      {/* Service table */}
       {!isLoading && services?.data?.length > 0 && (
-        <>
-          <div className="w-full overflow-x-auto">
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-[#0f1115] rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-xl overflow-hidden">
             <ServicesTable
               services={paginated}
               onEditOpen={onEditOpen}
@@ -166,288 +164,230 @@ export default function AdminServicePage() {
             />
           </div>
 
-          {/* Pagination controls */}
-          <div className="flex items-center justify-between mt-4">
-            <div className="text-sm text-default-500">
-              Showing {paginated.data.length} of {services.data.length} services
-            </div>
+          {/* 🕹️ Performance Pagination */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 font-sans italic font-bold text-[11px] uppercase tracking-widest text-gray-400">
+            <p>
+              Showing {paginated.data.length} of {services.data.length} Services
+            </p>
 
             <div className="flex items-center gap-2">
-              <button
-                className="px-3 py-1 rounded border"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={paginated.meta.page <= 1}
-              >
-                Prev
-              </button>
+              <Button
+                isIconOnly
+                variant="flat"
+                disabled={currentPage === 1}
+                onPress={() => setCurrentPage((prev) => prev - 1)}
+                className="rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
+                <ChevronLeft size={18} />
+              </Button>
 
-              <div className="flex items-center gap-1">
-                {Array.from({ length: paginated.meta.totalPages }).map(
-                  (_, idx) => {
-                    const page = idx + 1;
-                    return (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`px-3 py-1 rounded ${
-                          page === paginated.meta.page
-                            ? "bg-default-800 text-white"
-                            : "border"
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    );
-                  }
-                )}
+              <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-900 p-1 rounded-xl border border-gray-200 dark:border-gray-800">
+                {Array.from({ length: paginated.totalPages }).map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrentPage(i + 1)}
+                    className={`h-8 w-8 rounded-lg transition-all ${currentPage === i + 1 ? "bg-orange-600 text-white shadow-lg shadow-orange-600/30" : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-500"}`}>
+                    {i + 1}
+                  </button>
+                ))}
               </div>
 
-              <button
-                className="px-3 py-1 rounded border"
-                onClick={() =>
-                  setCurrentPage((p) =>
-                    Math.min(paginated.meta.totalPages, p + 1)
-                  )
-                }
-                disabled={paginated.meta.page >= paginated.meta.totalPages}
-              >
-                Next
-              </button>
+              <Button
+                isIconOnly
+                variant="flat"
+                disabled={currentPage === paginated.totalPages}
+                onPress={() => setCurrentPage((prev) => prev + 1)}
+                className="rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800">
+                <ChevronRight size={18} />
+              </Button>
             </div>
           </div>
-        </>
+        </div>
       )}
 
-      {/* Add Service Modal */}
+      {/* 📝 Modals are wrapped in a generic styled function for reusability */}
       <AddServiceModal
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         methods={methods}
-        handleSubmit={handleSubmit}
         onSubmit={onSubmit}
-        createServicePending={createServicePending}
+        pending={createServicePending}
       />
-
-      {/* Edit Service Modal */}
       <EditServiceModal
         isOpen={isEditOpen}
         onOpenChange={onEditOpenChange}
         methods={methods}
-        handleSubmit={handleSubmit}
         onSubmit={onEditSubmit}
-        updateServicePending={updateServicePending}
-        defaultValues={selectedService}
+        pending={updateServicePending}
+        selected={selectedService}
       />
-
-      {/* Delete Service Modal */}
       <DeleteServiceModal
         isOpen={isDeleteOpen}
         onOpenChange={onDeleteOpenChange}
-        handleDeleteService={handleDeleteService}
-        deleteServicePending={deleteServicePending}
+        onConfirm={handleDeleteService}
+        pending={deleteServicePending}
       />
     </div>
   );
 }
 
+// ---------------------------------------------------------------------------
+// 🛠️ MODAL COMPONENTS (RE-STYLED)
+// ---------------------------------------------------------------------------
+
 const AddServiceModal = ({
   isOpen,
   onOpenChange,
   methods,
-  handleSubmit,
   onSubmit,
-  createServicePending,
-}: any) => {
-  return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
-      <ModalContent>
-        {() => (
-          <>
-            <ModalHeader className="flex flex-col gap-1">
-              Add Service
-            </ModalHeader>
-            <ModalBody className="mb-5">
-              <FormProvider {...methods}>
-                <form
-                  onSubmit={handleSubmit(onSubmit)}
-                  className="max-w-xl mx-auto space-y-6"
-                >
-                  <div className="flex flex-wrap gap-4 py-2">
-                    {/* Service Name & Service Title Inputs */}
-                    <div className="flex flex-wrap gap-2 w-full">
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput
-                          label="Service Name"
-                          name="serviceName"
-                          required
-                        />
-                      </div>
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput
-                          label="Service Title"
-                          name="serviceTitle"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    {/* Service Price Input */}
-                    <div className="w-full">
-                      <FXInput
-                        label="Service Price ($)"
-                        name="servicePrice"
-                        type="number"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <Divider className="my-6" />
-
-                  <Button
-                    color="primary"
-                    type="submit"
-                    className="w-full rounded"
-                    disabled={createServicePending}
-                  >
-                    {createServicePending ? "Creating..." : "Create Service"}
-                  </Button>
-                </form>
-              </FormProvider>
-            </ModalBody>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
-  );
-};
+  pending,
+}: any) => (
+  <Modal
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    backdrop="blur"
+    classNames={{
+      base: "dark:bg-[#0f1115] border border-gray-800 rounded-[32px] p-4",
+      header: "border-b border-gray-800",
+    }}>
+    <ModalContent>
+      <ModalHeader className="text-xl font-black uppercase  tracking-tighter italic text-orange-600">
+        <div className="flex items-center gap-2">
+          <Plus size={22} /> Create Service
+        </div>
+      </ModalHeader>
+      <ModalBody className="py-6">
+        <FormProvider {...methods}>
+          <form
+            onSubmit={methods.handleSubmit(onSubmit)}
+            className="space-y-5">
+            <FXInput
+              label="Internal Service Name"
+              name="serviceName"
+              required
+              placeholder="e.g. Tire Rotation"
+            />
+            <FXInput
+              label="Display Title"
+              name="serviceTitle"
+              required
+              placeholder="e.g. Premium Tire Maintenance"
+            />
+            <FXInput
+              label="Price (USD)"
+              name="servicePrice"
+              type="number"
+              required
+              placeholder="0.00"
+            />
+            <Button
+              type="submit"
+              disabled={pending}
+              className="w-full bg-orange-600 text-white font-black uppercase italic rounded-2xl h-14 shadow-lg shadow-orange-600/20">
+              {pending ? "Acquiring..." : "Ignite Service"}
+            </Button>
+          </form>
+        </FormProvider>
+      </ModalBody>
+    </ModalContent>
+  </Modal>
+);
 
 const EditServiceModal = ({
-  defaultValues,
   isOpen,
   onOpenChange,
   methods,
-  handleSubmit,
   onSubmit,
-  updateServicePending,
-}: any) => {
-  if (!defaultValues) return null;
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={() => {
-        onOpenChange();
-        methods.reset();
-      }}
-    >
-      <ModalContent>
-        {() => (
-          <>
-            <ModalHeader className="flex flex-col gap-1">
-              Edit Service
-            </ModalHeader>
-            <ModalBody className="mb-5">
-              <FormProvider {...methods}>
-                <form
-                  onSubmit={handleSubmit(onSubmit)}
-                  className="max-w-xl mx-auto space-y-6"
-                >
-                  <div className="flex flex-wrap gap-4 py-2">
-                    {/* Service Name & Service Title Inputs */}
-                    <div className="flex flex-wrap gap-2 w-full">
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput
-                          label="Service Name"
-                          name="serviceName"
-                          defaultValue={defaultValues.serviceName}
-                          required
-                        />
-                      </div>
-                      <div className="flex-1 min-w-[150px]">
-                        <FXInput
-                          label="Service Title"
-                          name="serviceTitle"
-                          defaultValue={defaultValues.serviceTitle}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    {/* Service Price Input */}
-                    <div className="w-full">
-                      <FXInput
-                        label="Service Price ($)"
-                        name="servicePrice"
-                        type="number"
-                        defaultValue={defaultValues.servicePrice}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <Divider className="my-6" />
-
-                  <Button
-                    color="primary"
-                    type="submit"
-                    className="w-full rounded"
-                    disabled={updateServicePending}
-                  >
-                    {updateServicePending ? "Updating..." : "Update Service"}
-                  </Button>
-                </form>
-              </FormProvider>
-            </ModalBody>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
-  );
-};
+  pending,
+  selected,
+}: any) => (
+  <Modal
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    backdrop="blur"
+    classNames={{
+      base: "dark:bg-[#0f1115] border border-gray-800 rounded-[32px] p-4",
+    }}>
+    <ModalContent>
+      <ModalHeader className="text-xl font-black uppercase italic tracking-tighter text-blue-500">
+        <div className="flex items-center gap-2">
+          <Edit3 size={22} /> Tune Service
+        </div>
+      </ModalHeader>
+      <ModalBody className="py-6">
+        <FormProvider {...methods}>
+          <form
+            onSubmit={methods.handleSubmit(onSubmit)}
+            className="space-y-5">
+            <FXInput
+              label="Service Name"
+              name="serviceName"
+              required
+              defaultValue={selected?.serviceName}
+            />
+            <FXInput
+              label="Service Title"
+              name="serviceTitle"
+              required
+              defaultValue={selected?.serviceTitle}
+            />
+            <FXInput
+              label="Price ($)"
+              name="servicePrice"
+              type="number"
+              required
+              defaultValue={selected?.servicePrice}
+            />
+            <Button
+              type="submit"
+              disabled={pending}
+              className="w-full bg-blue-600 text-white font-black uppercase italic rounded-2xl h-14">
+              {pending ? "Processing..." : "Apply Calibration"}
+            </Button>
+          </form>
+        </FormProvider>
+      </ModalBody>
+    </ModalContent>
+  </Modal>
+);
 
 const DeleteServiceModal = ({
   isOpen,
   onOpenChange,
-  handleDeleteService,
-  deleteServicePending,
-}: any) => {
-  return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
-      <ModalContent>
-        {() => (
-          <>
-            <ModalHeader className="flex flex-col gap-1">
-              Confirm Delete
-            </ModalHeader>
-
-            <ModalBody>
-              <p className="text-sm text-red-500">
-                ⚠️ Are you sure you want to delete this service? This action
-                cannot be undone.
-              </p>
-            </ModalBody>
-
-            <ModalFooter className="flex justify-end gap-2">
-              <Button
-                variant="bordered"
-                className="rounded"
-                onPress={onOpenChange}
-              >
-                Cancel
-              </Button>
-              <Button
-                color="danger"
-                onPress={handleDeleteService}
-                disabled={deleteServicePending}
-                className="rounded"
-              >
-                {deleteServicePending ? "Deleting..." : "Delete"}
-              </Button>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
-  );
-};
+  onConfirm,
+  pending,
+}: any) => (
+  <Modal
+    isOpen={isOpen}
+    onOpenChange={onOpenChange}
+    backdrop="blur"
+    classNames={{
+      base: "dark:bg-[#0f1115] border border-red-900/20 rounded-[32px] p-4",
+    }}>
+    <ModalContent>
+      <ModalHeader className="text-xl font-black uppercase italic tracking-tighter text-red-600">
+        Scrap Service?
+      </ModalHeader>
+      <ModalBody>
+        <p className="text-sm font-bold text-gray-400 italic">
+          ⚠️ Warning: Removing this service will disconnect it from the catalog.
+          This operation is permanent.
+        </p>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          variant="flat"
+          onPress={onOpenChange}
+          className="rounded-xl font-bold italic uppercase text-[10px]">
+          Abort
+        </Button>
+        <Button
+          color="danger"
+          onPress={onConfirm}
+          disabled={pending}
+          className="rounded-xl bg-red-600 font-black uppercase italic tracking-widest text-xs">
+          {pending ? "Scrapping..." : "Confirm Removal"}
+        </Button>
+      </ModalFooter>
+    </ModalContent>
+  </Modal>
+);

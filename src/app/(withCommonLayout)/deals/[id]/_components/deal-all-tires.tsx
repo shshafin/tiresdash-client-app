@@ -178,7 +178,7 @@ const DealAllTires = ({ params }: { params: { id: string } }) => {
   }
 
   const tires = data?.data || [];
-  console.log({ tires }, "tires");
+
   const tireData = transformData(tires, {
     ...brand,
     discountPercentage,

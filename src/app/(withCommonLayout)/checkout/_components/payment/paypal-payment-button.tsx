@@ -18,7 +18,7 @@ export default function PayPalPaymentButton({ amount, paymentData }: PayPalPayme
 
    const {mutate: handleVerifyPaypalPayment} = useVerifyPaypalPayment({
     onSuccess: async(data: any) => {
-      console.log(data, 'paypal_pay_verify');
+  
       setLoading(false);
       router.push('/order-confirmation');
     },
@@ -30,7 +30,7 @@ export default function PayPalPaymentButton({ amount, paymentData }: PayPalPayme
 
   const {mutate: handleCreatePayment} = useCreatePayment({
     onSuccess: async(data: any) => {
-      console.log(data, 'paypal_pay');
+
       const {paymentId, orderId} = data.data || {};
       handleVerifyPaypalPayment({paymentId, orderId});
     },

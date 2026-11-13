@@ -1,7 +1,26 @@
 "use client";
 
-import { Eye } from "lucide-react";
-import { DeleteIcon, EditIcon } from "@/src/icons";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import {
+  Eye,
+  Search,
+  Calendar as CalendarIcon,
+  Clock as ClockIcon,
+  Trash2,
+  User as UserIcon,
+  Settings,
+  AlertCircle,
+} from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "@heroui/table";
 import { Button } from "@heroui/button";
 import {
   Modal,
@@ -11,23 +30,17 @@ import {
   ModalHeader,
   useDisclosure,
 } from "@heroui/modal";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@heroui/table";
 import { Tooltip } from "@heroui/tooltip";
-import React, { useEffect, useMemo, useState } from "react";
+import { Input } from "@heroui/input";
+import { Pagination } from "@heroui/pagination";
+import { Select, SelectItem } from "@heroui/select";
+
 import {
   useGetAppointments,
   useUpdateAppointment,
   useDeleteAppointment,
 } from "@/src/hooks/appointment.hook";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { EditIcon } from "@/src/icons";
 
 export default function AppointmentTable() {
   const router = useRouter();
@@ -47,7 +60,10 @@ export default function AppointmentTable() {
     },
   });
 
-  const list = appointments?.data?.data || [];
+  const list = useMemo(
+    () => appointments?.data?.data || [],
+    [appointments?.data]
+  );
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
@@ -72,7 +88,6 @@ export default function AppointmentTable() {
   // ✅ Pagination
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState<number>(10);
-
   const pages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
 
   const items = useMemo(() => {
@@ -81,17 +96,7 @@ export default function AppointmentTable() {
     return filtered.slice(start, end);
   }, [filtered, page, rowsPerPage]);
 
-  useEffect(() => {
-    if (page > pages && pages > 0) {
-      setPage(1);
-    }
-  }, [page, pages]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [rowsPerPage]);
-
-  // ✅ Handlers
+  // ✅ ✅ ✅ Handlers (Restored Original Logic) ✅ ✅ ✅
   const handleOpenEdit = (request: any) => {
     setSelectedRequest(request);
     setStatus(request.status || "pending");
@@ -101,13 +106,10 @@ export default function AppointmentTable() {
 
   const handleUpdate = async () => {
     if (!selectedRequest) return;
-
     await updateMutation.mutateAsync({
       id: selectedRequest._id,
       data: { status },
     });
-
-    appointments.refetch();
     onClose();
   };
 
@@ -117,307 +119,300 @@ export default function AppointmentTable() {
     onClose();
   };
 
-  const renderCell = (item: any, columnKey: string) => {
-    switch (columnKey) {
-      case "name":
-        return (
-          <span className="text-sm">
-            {item.user?.firstName} {item.user?.lastName}
-          </span>
-        );
-
-      case "contact":
-        return (
-          <span className="text-sm font-medium">
-            {item.user?.phoneNumber || item.user?.email || "-"}
-          </span>
-        );
-
-      case "date":
-        return <span className="text-sm">{item.schedule?.date || "-"}</span>;
-
-      case "time":
-        return <span className="text-sm">{item.schedule?.time || "-"}</span>;
-
-      case "status":
-        const getStatusStyle = (status: string) => {
-          switch (status) {
-            case "pending":
-              return "bg-yellow-100 text-yellow-700";
-            case "confirmed":
-              return "bg-blue-100 text-blue-700";
-            case "completed":
-              return "bg-green-100 text-green-700";
-            case "cancelled":
-              return "bg-red-100 text-red-700";
-            default:
-              return "bg-gray-100 text-gray-700";
-          }
-        };
-
-        return (
-          <span
-            className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${getStatusStyle(
-              item.status
-            )}`}>
-            {item.status}
-          </span>
-        );
-
-      case "actions":
-        return (
-          <div className="flex items-center justify-center gap-2">
-            <Tooltip content="View">
-              <span
-                onClick={() => {
-                  router.push(`/admin/appointment/${item._id}`);
-                }}
-                className="text-lg text-blue-500 cursor-pointer active:opacity-60">
-                <Eye className="h-4 w-4" />
+  const renderCell = useCallback(
+    (item: any, columnKey: string) => {
+      switch (columnKey) {
+        case "name":
+          return (
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600 border border-indigo-500/20">
+                <UserIcon size={14} />
+              </div>
+              <span className="text-sm font-black italic uppercase tracking-tighter text-gray-900 dark:text-white leading-none">
+                {item.user?.firstName} {item.user?.lastName}
               </span>
-            </Tooltip>
-            <Tooltip content="Edit">
-              <span
-                onClick={() => handleOpenEdit(item)}
-                className="text-lg text-default-400 cursor-pointer active:opacity-50">
-                <EditIcon />
+            </div>
+          );
+
+        case "contact":
+          return (
+            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">
+              {item.user?.phoneNumber || item.user?.email || "-"}
+            </span>
+          );
+
+        case "date":
+          return (
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+              <CalendarIcon
+                size={12}
+                className="text-indigo-500"
+              />
+              <span className="text-xs font-bold italic">
+                {item.schedule?.date || "-"}
               </span>
-            </Tooltip>
-            <Tooltip
-              content="Delete"
-              className="bg-rose-600">
-              <span
-                onClick={() => {
-                  setSelectedRequest(item);
-                  setDeleteConfirm(true);
-                  onOpen();
-                }}
-                className="text-lg text-danger cursor-pointer active:opacity-50">
-                <DeleteIcon />
+            </div>
+          );
+
+        case "time":
+          return (
+            <div className="flex items-center gap-2 text-gray-400">
+              <ClockIcon size={12} />
+              <span className="text-[10px] font-bold uppercase">
+                {item.schedule?.time || "-"}
               </span>
-            </Tooltip>
-          </div>
-        );
-      default:
-        return item[columnKey];
-    }
-  };
+            </div>
+          );
+
+        case "status":
+          const styles: any = {
+            pending: "bg-amber-100 text-amber-700",
+            confirmed: "bg-blue-100 text-blue-700",
+            completed: "bg-green-100 text-green-700",
+            cancelled: "bg-red-100 text-red-700",
+          };
+          return (
+            <span
+              className={`px-3 py-1 rounded-full text-[10px] font-black uppercase italic tracking-widest border ${styles[item.status] || "bg-gray-100"}`}>
+              {item.status}
+            </span>
+          );
+
+        case "actions":
+          return (
+            <div className="flex items-center justify-center gap-3">
+              <Tooltip content="View Manifest">
+                <button
+                  onClick={() => router.push(`/admin/appointment/${item._id}`)}
+                  className="p-2 rounded-xl bg-blue-500/10 text-blue-500 hover:bg-blue-600 hover:text-white transition-all">
+                  <Eye
+                    size={16}
+                    strokeWidth={2.5}
+                  />
+                </button>
+              </Tooltip>
+              <Tooltip content="Edit Phase">
+                <button
+                  onClick={() => handleOpenEdit(item)}
+                  className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                  <EditIcon className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip
+                content="Purge Record"
+                color="danger">
+                <button
+                  onClick={() => {
+                    setSelectedRequest(item);
+                    setDeleteConfirm(true);
+                    onOpen();
+                  }}
+                  className="p-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white transition-all">
+                  <Trash2
+                    size={16}
+                    strokeWidth={2.5}
+                  />
+                </button>
+              </Tooltip>
+            </div>
+          );
+        default:
+          return item[columnKey];
+      }
+    },
+    [router, onOpen]
+  );
 
   const columns = [
-    { name: "NAME", uid: "name" },
-    { name: "CONTACT", uid: "contact" },
+    { name: "PERSONNEL", uid: "name" },
+    { name: "COMM LINK", uid: "contact" },
     { name: "DATE", uid: "date" },
     { name: "TIME", uid: "time" },
-    { name: "STATUS", uid: "status" },
-    { name: "ACTIONS", uid: "actions" },
+    { name: "PHASE", uid: "status" },
+    { name: "OPERATIONS", uid: "actions" },
   ];
 
   return (
-    <div className="w-full space-y-4">
-      {/* page row */}
-      <div className="flex items-center justify-end gap-3">
-        <label
-          htmlFor="rows"
-          className="text-sm font-medium text-gray-600 dark:text-gray-300">
-          Rows per page:
-        </label>
-        <select
-          id="rows"
-          value={rowsPerPage}
-          onChange={(e) => setRowsPerPage(Number(e.target.value))}
-          className="h-9 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          {[5, 10, 20, 50].map((n) => (
-            <option
-              key={n}
-              value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </div>
-      {/* Table */}
-      <div className="overflow-x-auto rounded-lg">
-        {appointments.isLoading ? (
-          <div className="p-6 text-center">Loading Appointments...</div>
-        ) : list.length === 0 ? (
-          <div className="p-6 text-center">No Appointments Available</div>
-        ) : (
-          <Table aria-label="Appointments Table">
-            <TableHeader columns={columns}>
-              {(column: any) => (
-                <TableColumn
-                  key={column.uid}
-                  align={column.uid === "actions" ? "center" : "start"}>
-                  {column.name}
-                </TableColumn>
-              )}
-            </TableHeader>
-            <TableBody items={items}>
-              {(item: any) => (
-                <TableRow key={item._id}>
-                  {(columnKey: any) => (
-                    <TableCell>
-                      {renderCell(item, columnKey) as React.ReactNode}
-                    </TableCell>
-                  )}
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        )}
+    <div className="w-full space-y-8 pb-10">
+      {/* 🏁 Command Header */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white dark:bg-[#0f1115] p-6 rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-sm">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-black italic uppercase tracking-tighter text-gray-900 dark:text-white">
+            Appointment <span className="text-indigo-600">Forge</span>
+          </h2>
+          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
+            Inventory & Service Schedule
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
+          <Input
+            isClearable
+            className="w-full sm:max-w-[300px]"
+            placeholder="Search manifestations..."
+            startContent={
+              <Search
+                size={18}
+                className="text-indigo-500"
+              />
+            }
+            value={searchTerm}
+            onValueChange={setSearchTerm}
+            variant="bordered"
+            classNames={{
+              inputWrapper: "rounded-2xl border-gray-100 dark:border-gray-800",
+            }}
+          />
+          <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-900 p-1 rounded-2xl border border-gray-100 dark:border-gray-800">
+            <span className="text-[10px] font-black uppercase text-gray-400 px-3">
+              Rows
+            </span>
+            <select
+              value={rowsPerPage}
+              onChange={(e) => setRowsPerPage(Number(e.target.value))}
+              className="bg-transparent text-sm font-bold text-indigo-600 outline-none cursor-pointer pr-2">
+              {[5, 10, 20, 50].map((n) => (
+                <option
+                  key={n}
+                  value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
-      {/* Edit/Delete Modal */}
+      {/* 🛡️ Performance Grid */}
+      <div className="bg-white dark:bg-[#0f1115] rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-xl overflow-hidden">
+        <Table
+          aria-label="Appointment Manifest Table"
+          shadow="none"
+          classNames={{
+            table: "min-w-[800px]",
+            th: "bg-gray-50/50 dark:bg-gray-900/50 text-gray-400 font-black uppercase italic tracking-widest text-[10px] py-5 border-b border-gray-100 dark:border-gray-800",
+            td: "py-5 px-4 group-hover:bg-gray-50 dark:group-hover:bg-gray-900/30 transition-colors",
+            tr: "group border-b border-gray-50 dark:border-gray-800/50 last:border-0",
+          }}>
+          <TableHeader columns={columns}>
+            {(column) => (
+              <TableColumn
+                key={column.uid}
+                align={column.uid === "actions" ? "center" : "start"}>
+                {column.name}
+              </TableColumn>
+            )}
+          </TableHeader>
+          <TableBody
+            items={items}
+            isLoading={appointments.isLoading}
+            loadingContent={
+              <div className="font-black italic text-indigo-600">
+                Syncing Database...
+              </div>
+            }>
+            {(item: any) => (
+              <TableRow key={item._id}>
+                {(columnKey) => (
+                  <TableCell>
+                    {renderCell(item, columnKey as string) as React.ReactNode}
+                  </TableCell>
+                )}
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* 🕹️ Navigation Footer */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 font-sans italic font-bold text-[11px] uppercase tracking-widest text-gray-400">
+        <p>
+          Scanning {items.length} of {filtered.length} Manifests
+        </p>
+        <Pagination
+          isCompact
+          showControls
+          showShadow
+          color="primary"
+          page={page}
+          total={pages}
+          onChange={setPage}
+          classNames={{
+            cursor:
+              "bg-indigo-600 text-white font-black italic shadow-lg shadow-indigo-600/30",
+          }}
+        />
+      </div>
+
+      {/* 📝 Restored Interaction Modal (Logic Fixed) */}
       <Modal
         isOpen={isOpen}
-        onOpenChange={onOpenChange}>
+        onOpenChange={onOpenChange}
+        backdrop="blur"
+        classNames={{
+          base: "dark:bg-[#0f1115] border border-gray-100 dark:border-gray-800 rounded-[32px] p-2",
+          header: "border-b border-gray-50 dark:border-gray-800/50",
+        }}>
         <ModalContent>
           {(close) => (
             <>
-              {!deleteConfirm ? (
-                <>
-                  <ModalHeader>Edit Appointment Status</ModalHeader>
-                  <ModalBody>
+              <ModalHeader className="flex items-center gap-3">
+                <div
+                  className={`p-2 rounded-xl ${deleteConfirm ? "bg-rose-500" : "bg-indigo-600"} text-white shadow-lg`}>
+                  {deleteConfirm ? (
+                    <AlertCircle size={20} />
+                  ) : (
+                    <Settings size={20} />
+                  )}
+                </div>
+                <h3 className="text-xl font-black uppercase italic tracking-tighter">
+                  {deleteConfirm ? "Terminate Record" : "Recalibrate Phase"}
+                </h3>
+              </ModalHeader>
+              <ModalBody className="py-8">
+                {deleteConfirm ? (
+                  <p className="text-sm font-bold text-gray-500 uppercase leading-relaxed italic">
+                    Warning: You are about to purge this mission manifest from
+                    the grid. This action is irreversible.
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    <p className="text-[10px] font-black uppercase text-gray-400 ml-1 italic tracking-widest">
+                      Select Operational Phase
+                    </p>
                     <select
                       value={status}
                       onChange={(e) => setStatus(e.target.value)}
-                      className="w-full border rounded-lg p-2">
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
+                      className="w-full h-14 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl px-4 text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition-all appearance-none">
+                      <option value="pending">Pending Verification</option>
+                      <option value="confirmed">Mission Confirmed</option>
+                      <option value="completed">Objective Accomplished</option>
+                      <option value="cancelled">Abort Mission</option>
                     </select>
-                  </ModalBody>
-                  <ModalFooter>
-                    <Button
-                      variant="bordered"
-                      onPress={() => close()}>
-                      Cancel
-                    </Button>
-                    <Button
-                      color="primary"
-                      isLoading={updateMutation.isPending}
-                      onPress={handleUpdate}>
-                      Update
-                    </Button>
-                  </ModalFooter>
-                </>
-              ) : (
-                <>
-                  <ModalHeader>Delete Appointment</ModalHeader>
-                  <ModalBody>
-                    <p>Are you sure you want to delete this appointment?</p>
-                  </ModalBody>
-                  <ModalFooter>
-                    <Button
-                      variant="bordered"
-                      onPress={() => close()}>
-                      Cancel
-                    </Button>
-                    <Button
-                      color="danger"
-                      isLoading={deleteMutation.isPending}
-                      onPress={handleDelete}>
-                      Delete
-                    </Button>
-                  </ModalFooter>
-                </>
-              )}
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter className="mt-4">
+                <Button
+                  variant="flat"
+                  onPress={close}
+                  className="rounded-xl font-bold uppercase text-[10px]">
+                  Abort
+                </Button>
+                <Button
+                  color={deleteConfirm ? "danger" : "primary"}
+                  isLoading={
+                    updateMutation.isPending || deleteMutation.isPending
+                  }
+                  onPress={deleteConfirm ? handleDelete : handleUpdate}
+                  className={`rounded-xl font-black uppercase italic tracking-widest text-xs px-8 shadow-xl ${deleteConfirm ? "bg-rose-600" : "bg-indigo-600"}`}>
+                  {deleteConfirm ? "Confirm Purge" : "Apply Calibration"}
+                </Button>
+              </ModalFooter>
             </>
           )}
         </ModalContent>
       </Modal>
-      {/* Pagination controls */}
-      {pages > 1 && (
-        <div className="flex justify-center items-center mt-4 gap-2">
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1}
-              className={`py-2 px-2 border rounded-lg text-sm font-medium shadow-sm ${
-                page === 1
-                  ? "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-              }`}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-
-            {Array.from({ length: Math.min(pages, 5) }, (_, i) => {
-              let pageNumber;
-              if (pages <= 5) {
-                pageNumber = i + 1;
-              } else if (page <= 3) {
-                pageNumber = i + 1;
-              } else if (page >= pages - 2) {
-                pageNumber = pages - 4 + i;
-              } else {
-                pageNumber = page - 2 + i;
-              }
-
-              // Ensure pageNumber is within valid range
-              pageNumber = Math.max(1, Math.min(pages, pageNumber));
-
-              return (
-                <button
-                  key={i}
-                  onClick={() => setPage(pageNumber)}
-                  className={`h-8 w-8 flex items-center justify-center rounded-lg text-sm font-medium shadow-sm ${
-                    page === pageNumber
-                      ? "bg-gradient-to-r from-purple-600 to-purple-400 text-white"
-                      : "bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  }`}>
-                  {pageNumber}
-                </button>
-              );
-            })}
-
-            {pages > 5 && page < pages - 2 && (
-              <span className="mx-1 text-gray-500 dark:text-gray-400">...</span>
-            )}
-
-            <button
-              onClick={() => setPage(Math.min(pages, page + 1))}
-              disabled={page === pages}
-              className={`py-2 px-2 border rounded-lg text-sm font-medium shadow-sm ${
-                page === pages
-                  ? "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
-                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-              }`}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div className="ml-4 text-sm text-gray-600 dark:text-gray-400">
-            Showing {Math.min((page - 1) * rowsPerPage + 1, filtered.length)} to{" "}
-            {Math.min(page * rowsPerPage, filtered.length)} of {filtered.length}{" "}
-            entries
-          </div>
-        </div>
-      )}
     </div>
   );
 }

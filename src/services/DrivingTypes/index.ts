@@ -16,7 +16,7 @@ export const createDrivingType = async (drivingTypeData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to create driving-type");
   }
 };
@@ -38,7 +38,7 @@ export const updateDrivingType = async (
 
     return data;
   } catch (error) {
-    console.error(error);
+ 
     throw new Error("Failed to update driving-type");
   }
 };
@@ -48,7 +48,7 @@ export const deleteDrivingType = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/driving-type/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+  
     throw new Error("Failed to delete driving-type");
   }
 };

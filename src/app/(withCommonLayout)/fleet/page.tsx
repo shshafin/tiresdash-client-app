@@ -1,291 +1,290 @@
 "use client";
 
-import { useState, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  Star,
-  Shield,
+  ShieldCheck,
   Clock,
   CreditCard,
-  TrendingUp,
   ArrowRight,
-  ChevronDown,
-  Award,
   Zap,
-  Globe,
-  BarChart3,
   CheckCircle,
+  Truck,
+  FileText,
+  Wrench,
+  Users,
+  PhoneCall,
+  DollarSign,
+  MapPin,
+  TrendingDown,
 } from "lucide-react";
 
-// 🏎️ Tactical Variants
 const fadeInUp = {
-  initial: { opacity: 0, y: 40 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, ease: "easeOut" },
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.4, ease: "easeOut" },
 };
-
-const staggerChildren = {
-  animate: { transition: { staggerChildren: 0.1 } },
-};
-
-// 🛰️ Fleet-Specific Button (Orange-Red Theme)
-const CTAButton = ({
-  className = "",
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) => (
-  <Link
-    href="http://fleet.tiresdash.com/register"
-    target="_blank"
-    rel="noopener noreferrer">
-    <motion.span
-      className={`inline-flex items-center px-8 py-4 bg-orange-600 hover:bg-white hover:text-orange-600 text-black font-black uppercase italic tracking-widest text-[10px] sm:text-xs rounded-none skew-x-[-12deg] shadow-[0_0_20px_rgba(234,88,12,0.3)] transition-all duration-500 ${className}`}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}>
-      <span className="skew-x-[12deg] flex items-center gap-2">
-        {children} <ArrowRight size={16} />
-      </span>
-    </motion.span>
-  </Link>
-);
-
-const FeatureCard = ({ icon: Icon, title, description }: any) => (
-  <motion.div
-    className="group relative bg-gray-50 dark:bg-[#0f1115] p-8 rounded-none border border-gray-100 dark:border-white/5 transition-all duration-500 hover:border-orange-600/30 hover:-translate-y-2 overflow-hidden"
-    variants={fadeInUp}>
-    <div className="absolute top-0 right-0 p-4 opacity-[0.03] rotate-12 group-hover:opacity-10 transition-opacity">
-      <Icon size={80} />
-    </div>
-    <div className="size-12 rounded-xl bg-white dark:bg-white/5 flex items-center justify-center mb-6 shadow-inner group-hover:bg-orange-600 group-hover:text-white transition-all text-orange-600">
-      <Icon size={24} />
-    </div>
-    <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase italic tracking-tighter mb-3 group-hover:text-orange-600 transition-colors">
-      {title}
-    </h3>
-    <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase italic leading-relaxed tracking-widest">
-      {description}
-    </p>
-  </motion.div>
-);
 
 export default function FleetPage() {
-  const [openAccordion, setOpenAccordion] = useState<number | null>(null);
-
   return (
     <div className="min-h-screen bg-white dark:bg-[#050505] text-gray-900 dark:text-white transition-colors duration-500">
-      {/* 🏎️ Tactical Hero: Orange-Red Velocity Theme */}
-      <header className="relative pt-24 pb-32 px-4 text-center overflow-hidden bg-gradient-to-br from-orange-700 via-red-900 to-black">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
+      {/* 🏎️ Hero Section: Deep Rose Dark Theme */}
+      <header className="relative pt-28 pb-20 px-4 text-center overflow-hidden bg-[#0a0204]">
+        <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-rose-900/60 via-black to-black z-0" />
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-rose-500/30 animate-scan z-20" />
 
-        {/* Animated Scan Line */}
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-orange-400/30 animate-scan pointer-events-none" />
-
-        <div className="relative z-20 max-w-7xl mx-auto">
+        <div className="relative z-30 max-w-7xl mx-auto">
           <motion.div
-            initial="initial"
-            animate="animate"
-            variants={staggerChildren}>
-            <motion.div
-              variants={fadeInUp}
-              className="inline-flex items-center gap-2 bg-black text-white px-4 py-1 transform -skew-x-12 mb-8 shadow-2xl border border-orange-600/50">
-              <Zap
-                size={14}
-                className="text-orange-500 animate-pulse fill-current"
-              />
-              <span className="font-black uppercase italic text-[9px] tracking-[0.4em]">
-                Fleet Command Center
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}>
+            <div className="inline-flex items-center gap-2 bg-rose-600 text-white px-4 py-1 rounded-full mb-6 shadow-lg shadow-rose-600/20">
+              <Truck size={14} />
+              <span className="text-[10px] font-bold uppercase tracking-widest">
+                Business & Fleet Program
               </span>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              variants={fadeInUp}
-              className="text-5xl md:text-8xl font-black uppercase italic tracking-tighter text-white leading-[0.85] mb-8">
-              DOMINATE{" "}
-              <span className="text-orange-500 drop-shadow-[0_0_20px_rgba(249,115,22,0.5)]">
-                LOGISTICS.
-              </span>
-            </motion.h1>
+            <h1 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter text-white leading-tight mb-6">
+              Spend Less Time in the Shop, <br />
+              <span className="text-rose-600">More Time on the Road.</span>
+            </h1>
 
-            <motion.p
-              variants={fadeInUp}
-              className="max-w-2xl mx-auto text-[10px] sm:text-xs font-bold uppercase italic text-orange-100/70 tracking-[0.2em] leading-relaxed mb-12">
-              REDUCE DOWNTIME. OPTIMIZE OVERHEAD. SECURE YOUR OPERATIONS{" "}
-              <br className="hidden sm:block" />
-              WITH THE MOST ADVANCED FLEET TIRE PROTOCOL ON THE MARKET.
-            </motion.p>
+            <p className="max-w-2xl mx-auto text-sm md:text-base font-medium text-gray-400 leading-relaxed mb-10">
+              TiresDash Fleet provides businesses with 5 or more vehicles a
+              hassle-free way to manage tires. Get wholesale pricing, priority
+              service, and pay later with our flexible billing.
+            </p>
 
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row gap-4 justify-center">
-              <CTAButton>Authorize Fleet Access</CTAButton>
-              <Link href="#intel">
-                <button className="px-8 py-4 border-2 border-white/20 text-white font-black uppercase italic tracking-widest text-[10px] sm:text-xs skew-x-[-12deg] hover:bg-orange-600 hover:border-orange-600 transition-all duration-500">
-                  <span className="skew-x-[12deg]">View Protocol</span>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <Link href="/fleet-portal/register">
+                <button className="px-8 py-4 bg-rose-600 hover:bg-white hover:text-rose-600 text-white font-black uppercase italic tracking-widest text-sm transition-all duration-300 shadow-xl">
+                  Join the Fleet Program
                 </button>
               </Link>
-            </motion.div>
+              <Link
+                href="/fleet-portal/login"
+                className="text-sm font-bold text-gray-400 hover:text-white transition-all underline underline-offset-4">
+                Already a member? Login here
+              </Link>
+            </div>
           </motion.div>
         </div>
       </header>
 
-      {/* 🛠️ Strategic Intel Grid */}
-      <section
-        id="intel"
-        className="py-24 max-w-7xl mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-5xl font-black uppercase italic tracking-tighter mb-4">
-            Tactical Advantages
+      {/* 🛠️ How It Works (Simple Steps) */}
+      <section className="py-20 max-w-7xl mx-auto px-4 text-center">
+        <div className="mb-16">
+          <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">
+            How It <span className="text-rose-600">Works</span>
           </h2>
-          <div className="w-20 h-1 bg-orange-600 mx-auto transform -skew-x-12" />
+          <p className="text-gray-500 mt-2 font-medium italic">
+            Setting up your fleet account is quick and easy.
+          </p>
         </div>
 
-        <motion.div
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          variants={staggerChildren}>
-          <FeatureCard
-            icon={Shield}
-            title="Bulk Unit Pricing"
-            description="Save up to 25% on enterprise-scale orders through our high-velocity pricing model."
-          />
-          <FeatureCard
-            icon={Clock}
-            title="Priority Pit Stops"
-            description="Skip the civilian queue with guaranteed priority slots for every vehicle in your fleet."
-          />
-          <FeatureCard
-            icon={BarChart3}
-            title="Performance Analytics"
-            description="Deep-dive into wear patterns and ROI data through your dedicated fleet dashboard."
-          />
-          <FeatureCard
-            icon={CreditCard}
-            title="Credit Operations"
-            description="Flexible billing cycles and consolidated net-payment terms for fluid capital management."
-          />
-          <FeatureCard
-            icon={Globe}
-            title="Regional Support"
-            description="Deploy consistent maintenance across our certified partner network without friction."
-          />
-          <FeatureCard
-            icon={Award}
-            title="Dedicated Manager"
-            description="Direct line to a fleet specialist who knows your operational specs inside out."
-          />
-        </motion.div>
-      </section>
-
-      {/* 📊 Comparison: The Command Edge */}
-      <section className="py-24 bg-gray-900 dark:bg-[#0f1115] relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.02] bg-[url('https://www.transparenttextures.com/patterns/grid.png')]" />
-        <div className="max-w-5xl mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-black uppercase italic tracking-tighter text-white">
-              The Command Edge
-            </h2>
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mt-2">
-              Fleet Intelligence vs Standard Retail
-            </p>
-          </div>
-
-          <div className="bg-black/40 backdrop-blur-xl rounded-none border border-white/5 shadow-2xl overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-orange-600/10 border-b border-white/5">
-                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-orange-500">
-                    Parameter
-                  </th>
-                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                    Standard
-                  </th>
-                  <th className="p-6 text-[10px] font-black uppercase tracking-widest text-white">
-                    Fleet Protocol
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-[11px] font-bold uppercase italic tracking-widest text-gray-400">
-                {[
-                  ["Asset Cost", "Market Rate", "High-Volume Rebate"],
-                  ["Support Cycle", "Asynchronous", "Synchronous Priority"],
-                  ["Fleet Intel", "None", "Real-Time Tracking"],
-                  ["Billing", "Instant Pay", "Net-30 Options"],
-                ].map(([f, s, fl], i) => (
-                  <tr
-                    key={i}
-                    className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                    <td className="p-6 text-gray-300">{f}</td>
-                    <td className="p-6">{s}</td>
-                    <td className="p-6 text-orange-500 flex items-center gap-2">
-                      <CheckCircle size={14} /> {fl}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* 🚀 Deployment Steps */}
-      <section className="py-24 max-w-7xl mx-auto px-4 text-center">
-        <h2 className="text-3xl sm:text-5xl font-black uppercase italic tracking-tighter mb-20">
-          Deployment Cycle
-        </h2>
-        <div className="grid md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {[
-            { t: "Initiate Apply", d: "Submit fleet Intel" },
-            { t: "Verification", d: "Account cleared in 24h" },
-            { t: "Synchronization", d: "Pricing locks in" },
-            { t: "Full Deployment", d: "Track performance" },
-          ].map((step, i) => (
+            {
+              step: "01",
+              title: "Apply Online",
+              desc: "Fill out our simple form with your business details and fleet size (minimum 5 vehicles).",
+            },
+            {
+              step: "02",
+              title: "Get Approved",
+              desc: "Our team will review your application and verify your business within 24 hours.",
+            },
+            {
+              step: "03",
+              title: "Start Saving",
+              desc: "Access your dashboard, add your vehicles, and book services at wholesale rates.",
+            },
+          ].map((item, i) => (
             <div
               key={i}
-              className="group">
-              <div className="size-20 bg-gray-50 dark:bg-white/5 border border-orange-500/20 flex items-center justify-center mx-auto mb-6 transform -rotate-12 group-hover:rotate-0 group-hover:bg-orange-600 transition-all duration-500 shadow-xl">
-                <span className="text-3xl font-black italic text-orange-600 dark:text-white group-hover:text-black">
-                  {i + 1}
-                </span>
-              </div>
-              <h3 className="text-base font-black uppercase italic tracking-tighter group-hover:text-orange-500 transition-colors">
-                {step.t}
+              className="relative group p-8 bg-gray-50 dark:bg-[#0f1115] rounded-3xl border border-transparent hover:border-rose-600/20 transition-all">
+              <span className="text-6xl font-black text-rose-600/10 absolute top-4 right-8 group-hover:text-rose-600/20">
+                {item.step}
+              </span>
+              <h3 className="text-xl font-bold uppercase italic mb-4 text-gray-900 dark:text-white">
+                {item.title}
               </h3>
-              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-widest">
-                {step.d}
+              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
+                {item.desc}
               </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 🏁 Final Authorization CTA */}
-      <section className="py-32 px-4 bg-gradient-to-br from-orange-600 via-red-900 to-black text-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <h2 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter text-white leading-none mb-8">
-            Ready to <span className="text-orange-500">Scale?</span>
-          </h2>
-          <p className="text-[10px] font-bold uppercase italic text-orange-100/70 tracking-[0.3em] mb-12">
-            LOCK IN YOUR CORPORATE PRIVILEGES TODAY.
-          </p>
-          <CTAButton className="bg-white text-orange-600 hover:bg-black hover:text-white border-0 py-6 px-12">
-            Initialize Fleet Account
-          </CTAButton>
+      {/* 📊 Detailed Benefits Section */}
+      <section className="py-20 bg-gray-50 dark:bg-[#08090a] border-y border-gray-100 dark:border-white/5">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-4xl md:text-6xl font-black uppercase italic tracking-tighter leading-none mb-6">
+                Why Choose <br />
+                <span className="text-rose-600">TiresDash Fleet?</span>
+              </h2>
+              <p className="text-gray-500 font-medium mb-10 italic">
+                We understand that every minute your vehicle sits in a shop is
+                money lost. Our program is built to eliminate that friction.
+              </p>
+
+              <div className="grid sm:grid-cols-2 gap-6">
+                {[
+                  {
+                    icon: DollarSign,
+                    t: "Wholesale Pricing",
+                    d: "Save 5% on tires and get special labor rates.",
+                  },
+                  {
+                    icon: Clock,
+                    t: "Priority Service",
+                    d: "Skip the line. Fleet vehicles get the next available bay.",
+                  },
+                  {
+                    icon: CreditCard,
+                    t: "Flexible Billing",
+                    d: "Net-30 payment options. No need for driver credit cards.",
+                  },
+                  {
+                    icon: Wrench,
+                    t: "Mobile Service",
+                    d: "We come to your yard or job site to service tires.",
+                  },
+                  {
+                    icon: FileText,
+                    t: "Service History",
+                    d: "Digital records for every vehicle in your fleet.",
+                  },
+                  {
+                    icon: PhoneCall,
+                    t: "Dedicated Rep",
+                    d: "One person to handle all your bookings and billing.",
+                  },
+                ].map((f, i) => (
+                  <div
+                    key={i}
+                    className="flex gap-3">
+                    <div className="shrink-0 size-10 rounded-lg bg-rose-600/10 flex items-center justify-center text-rose-600">
+                      <f.icon size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold uppercase italic">
+                        {f.t}
+                      </h4>
+                      <p className="text-[11px] text-gray-500 font-bold uppercase leading-tight">
+                        {f.d}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute -inset-4 bg-rose-600/5 rounded-full blur-3xl" />
+              <div className="relative bg-white dark:bg-[#0f1115] p-8 rounded-[40px] border border-gray-100 dark:border-white/5 shadow-2xl">
+                <h3 className="text-2xl font-black uppercase italic mb-6">
+                  The Savings <span className="text-rose-600">Calculator</span>
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between p-4 bg-gray-50 dark:bg-black rounded-2xl">
+                    <span className="text-xs font-bold uppercase">
+                      Average Downtime Save
+                    </span>
+                    <span className="text-rose-600 font-black italic">
+                      15.5 Hours/Mo
+                    </span>
+                  </div>
+                  <div className="flex justify-between p-4 bg-gray-50 dark:bg-black rounded-2xl">
+                    <span className="text-xs font-bold uppercase">
+                      Program Tire Discount
+                    </span>
+                    <span className="text-rose-600 font-black italic">
+                      5% - 10% OFF
+                    </span>
+                  </div>
+                  <div className="flex justify-between p-4 bg-gray-50 dark:bg-black rounded-2xl">
+                    <span className="text-xs font-bold uppercase">
+                      Billing Cycle
+                    </span>
+                    <span className="text-rose-600 font-black italic">
+                      30 Days (Net-30)
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-6 text-[10px] text-gray-400 uppercase font-bold italic">
+                  *Based on average fleet of 10 delivery vans.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 📱 Sticky Mobile CTA */}
-      <div className="fixed bottom-6 right-6 lg:hidden z-[60]">
-        <CTAButton className="rounded-full !px-6 !py-6 shadow-[0_0_30px_rgba(234,88,12,0.5)]">
-          Join Fleet
-        </CTAButton>
-      </div>
+      {/* 🛡️ Requirements (Clear & Simple) */}
+      <section className="py-20 max-w-4xl mx-auto px-4 text-center">
+        <h2 className="text-3xl font-black uppercase italic mb-10">
+          Program Requirements
+        </h2>
+        <div className="grid sm:grid-cols-3 gap-8">
+          <div className="space-y-2">
+            <Truck
+              className="mx-auto text-rose-600"
+              size={32}
+            />
+            <h4 className="font-bold uppercase italic text-sm">5+ Vehicles</h4>
+            <p className="text-xs text-gray-500 font-medium">
+              Business must own/lease 5 or more vehicles.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <ShieldCheck
+              className="mx-auto text-rose-600"
+              size={32}
+            />
+            <h4 className="font-bold uppercase italic text-sm">
+              Verified Business
+            </h4>
+            <p className="text-xs text-gray-500 font-medium">
+              A valid EIN (Tax ID) is required for billing.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <MapPin
+              className="mx-auto text-rose-600"
+              size={32}
+            />
+            <h4 className="font-bold uppercase italic text-sm">Service Area</h4>
+            <p className="text-xs text-gray-500 font-medium">
+              Available nationwide at all participating centers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 🏁 Final CTA */}
+      <section className="py-32 px-4 bg-gradient-to-br from-rose-700 via-rose-900 to-black text-center relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
+        <div className="relative z-10 max-w-4xl mx-auto text-white">
+          <h2 className="text-4xl md:text-7xl font-black uppercase italic tracking-tighter mb-8 leading-none">
+            Ready to Streamline <br /> Your Fleet?
+          </h2>
+          <p className="text-sm md:text-base font-bold uppercase italic mb-12 opacity-80">
+            Join hundreds of businesses saving time and money every day.
+          </p>
+          <Link href="/fleet-portal/register">
+            <button className="px-10 py-5 bg-white text-rose-600 hover:bg-black hover:text-white font-black uppercase italic tracking-[0.2em] text-sm transition-all shadow-2xl">
+              Apply for Fleet Account Now
+            </button>
+          </Link>
+        </div>
+      </section>
 
       <style jsx>{`
         @keyframes scan {

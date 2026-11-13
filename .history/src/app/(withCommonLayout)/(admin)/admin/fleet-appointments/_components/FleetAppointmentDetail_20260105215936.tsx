@@ -1,0 +1,217 @@
+"use client";
+
+import React from "react";
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from "@heroui/table";
+import { Button } from "@heroui/button";
+import { Chip } from "@heroui/chip";
+
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  useDisclosure,
+} from "@heroui/modal";
+import { Card, CardBody } from "@heroui/card";
+import { Divider } from "@heroui/divider";
+
+import {
+  Car,
+  FileText,
+  Download,
+  MapPin,
+  Calendar,
+  Wrench,
+  Hash,
+} from "lucide-react";
+
+export const DetailRow = ({ label, value, isItalic = false }: any) => (
+  <div className="flex flex-col min-w-0">
+    <span className="text-[8px] font-black text-default-300 uppercase tracking-widest leading-none mb-1">
+      {label}
+    </span>
+    <span
+      className={`text-[11px] font-bold uppercase truncate ${isItalic ? "italic text-default-500" : "text-default-700 dark:text-default-200"}`}>
+      {value || "N/A"}
+    </span>
+  </div>
+);
+
+export default function FleetAppointmentDetail({
+  isOpen,
+  onClose,
+  appointment,
+}: any) {
+  if (!appointment) return null;
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+  const handleDownload = async (fileUrl: string) => {
+    const fileName = fileUrl.split("/").pop() || "manifest_doc";
+    const fullUrl = fileUrl.startsWith("http")
+      ? fileUrl
+      : `${baseUrl}${fileUrl}`;
+    try {
+      const res = await fetch(fullUrl);
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (e) {
+      window.open(fullUrl, "_blank");
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="3xl"
+      scrollBehavior="inside"
+      backdrop="blur"
+      placement="center"
+      className="m-4 md:m-0 rounded-[40px]">
+      <ModalContent>
+        <ModalHeader className="p-8 pb-4 flex flex-col gap-2">
+          <h2 className="text-2xl font-black italic uppercase tracking-tighter">
+            Manifest <span className="text-rose-600">Deep-Dive</span>
+          </h2>
+          <div className="flex gap-2">
+            <Chip
+              size="sm"
+              variant="flat"
+              color="danger"
+              className="font-black italic text-[9px]">
+              #{appointment._id.slice(-6).toUpperCase()}
+            </Chip>
+          </div>
+        </ModalHeader>
+        <ModalBody className="p-8 pt-0 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Vehicle Section */}
+            <Card
+              shadow="none"
+              className="bg-gray-50 dark:bg-black/20 rounded-[32px] border border-divider">
+              <CardBody className="p-6 space-y-4">
+                <h4 className="font-black italic uppercase text-xs text-rose-600 flex items-center gap-2">
+                  <Car size={14} /> Fleet Units
+                </h4>
+                <div className="space-y-4 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                  {appointment.vehicles?.map((v: any, i: number) => (
+                    <div
+                      key={i}
+                      className="p-3 bg-white dark:bg-white/5 rounded-2xl border border-divider/50">
+                      <DetailRow
+                        label={`Unit ${i + 1}`}
+                        value={`${v.year} ${v.make} ${v.model}`}
+                      />
+                      <div className="flex gap-4 mt-2">
+                        <DetailRow
+                          label="Plate"
+                          value={v.licensePlate}
+                        />
+                        <DetailRow
+                          label="VIN"
+                          value={v.vin?.slice(-8)}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardBody>
+            </Card>
+
+            {/* Service & Notes */}
+            <Card
+              shadow="none"
+              className="bg-gray-50 dark:bg-black/20 rounded-[32px] border border-divider">
+              <CardBody className="p-6 space-y-6">
+                <div className="space-y-4">
+                  <h4 className="font-black italic uppercase text-xs text-rose-600 flex items-center gap-2">
+                    <Wrench size={14} /> Service Specs
+                  </h4>
+                  <DetailRow
+                    label="Required Services"
+                    value={appointment.services
+                      ?.map((s: any) => s.serviceName)
+                      .join(" • ")}
+                  />
+                  <DetailRow
+                    label="Client Notes"
+                    value={appointment.notes}
+                    isItalic
+                  />
+                </div>
+                <Divider />
+                <div className="space-y-4">
+                  <h4 className="font-black italic uppercase text-xs text-rose-600 flex items-center gap-2">
+                    <MapPin size={14} /> Logistics
+                  </h4>
+                  <DetailRow
+                    label="Deployment Site"
+                    value={appointment.address}
+                  />
+                  <DetailRow
+                    label="PO Number"
+                    value={appointment.poNumber}
+                  />
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          {/* Attachments */}
+          {appointment.files?.length > 0 && (
+            <div className="space-y-4">
+              <h4 className="font-black italic uppercase text-xs flex items-center gap-2 px-2">
+                <FileText size={14} /> Manifest Files
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {appointment.files.map((file: string, i: number) => (
+                  <div
+                    key={i}
+                    onClick={() => handleDownload(file)}
+                    className="p-4 bg-white dark:bg-white/5 rounded-2xl border border-divider flex items-center justify-between group cursor-pointer hover:border-rose-600 transition-all">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <FileText
+                        size={16}
+                        className="text-default-400 group-hover:text-rose-600"
+                      />
+                      <span className="text-[10px] font-black italic uppercase truncate">
+                        Document_{i + 1}
+                      </span>
+                    </div>
+                    <Download
+                      size={14}
+                      className="text-default-300 group-hover:text-rose-600"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </ModalBody>
+        <ModalFooter className="p-8 pt-0">
+          <Button
+            variant="flat"
+            color="danger"
+            onPress={onClose}
+            className="font-black uppercase italic text-xs rounded-2xl px-10">
+            Close
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+}

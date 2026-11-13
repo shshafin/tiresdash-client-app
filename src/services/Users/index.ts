@@ -7,7 +7,7 @@ export const deleteUser = async (id: string): Promise<any> => {
     const { data } = await axiosInstance.delete(`/users/${id}`);
     return data;
   } catch (error) {
-    console.error(error);
+   
     throw new Error("Failed to delete User");
   }
 };
@@ -22,7 +22,7 @@ export const createUser = async (userData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+    
     throw new Error("Failed to create user");
   }
 };
@@ -37,7 +37,7 @@ export const updateUser = async (id: string, userData: any): Promise<any> => {
 
     return data;
   } catch (error) {
-    console.error(error);
+
     throw new Error("Failed to update user");
   }
 };
